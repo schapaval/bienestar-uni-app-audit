@@ -1,0 +1,100 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD - Centro Artístico Deportivo</title>
+
+    <link rel="stylesheet" href="{% static 'cad/css/styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+    <!-- Usamos una imagen genérica, idealmente debería ser específica de CAD -->
+    <img src="{% static 'cad/img/Banner_CADI.png' %}" alt="Banner CAD" class="hero-img">
+</section>
+
+<!-- Título Principal -->
+<div class="section" style="padding-top: 5px;">
+    <h1 style="font-size: 2rem; color: var(--color-text);">Centro Artístico Deportivo (CAD)</h1>
+    <p style="color: #666; margin-top: 5px;">Descubre nuestras actividades culturales y deportivas.</p>
+</div>
+
+
+<!-- Actividades Artísticas -->
+<section class="section">
+    <div class="section-header">
+        <h2>Expresión Artística y Cultural</h2>
+        <a href="#">Ver todas</a>
+    </div>
+    <div class="cards">
+        {% for actividad in artisticas %}
+        <div class="card">
+            <!-- NOTA: Usa una imagen relevante para CAD si está disponible en static -->
+            <img src="{% static actividad.imagen_url %}" alt="{{ actividad.nombre }}">
+            <h3>{{ actividad.nombre }}</h3>
+            <a href="{% url 'cad:detalle_actividad' actividad.id %}" class="btn-primary">Conoce más</a>
+        </div>
+        {% empty %}
+        <p style="padding: 10px; color: #777;">No hay actividades artísticas disponibles.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Actividades Deportivas Específicas del CAD -->
+<section class="section">
+    <div class="section-header">
+        <h2>Entrenamiento y Condición Física</h2>
+        <a href="#">Ver todas</a>
+    </div>
+    <div class="cards">
+        {% for actividad in deportivas %}
+        <div class="card">
+            <!-- NOTA: Usa una imagen relevante para CAD si está disponible en static -->
+            <img src="{% static actividad.imagen_url %}" alt="{{ actividad.nombre }}">
+            <h3>{{ actividad.nombre }}</h3>
+            <a href="{% url 'cad:detalle_actividad' actividad.id %}" class="btn-primary">Conoce más</a>
+        </div>
+        {% empty %}
+        <p style="padding: 10px; color: #777;">No hay actividades deportivas disponibles en CAD.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Otras Actividades / Talleres -->
+{% if otros %}
+<section class="section">
+    <div class="section-header">
+        <h2>Otros Talleres y Cursos</h2>
+        <a href="#">Ver todos</a>
+    </div>
+    <div class="cards">
+        {% for actividad in otros %}
+        <div class="card">
+            <!-- NOTA: Usa una imagen relevante para CAD si está disponible en static -->
+            <img src="{% static actividad.imagen_url %}" alt="{{ actividad.nombre }}">
+            <h3>{{ actividad.nombre }}</h3>
+            <a href="{% url 'cad:detalle_actividad' actividad.id %}" class="btn-primary">Conoce más</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Navbar inferior -->
+<footer>
+    <!-- Asumo que esta plantilla incluye el footer -->
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

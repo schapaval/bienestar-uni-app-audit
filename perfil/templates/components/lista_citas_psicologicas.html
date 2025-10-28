@@ -1,0 +1,60 @@
+{% load static %}
+{% comment %}
+Componente para listar las citas psicológicas de un Estudiante.
+Recibe: citas (queryset de CupoCita)
+{% endcomment %}
+
+<div class="activity-list">
+  {% for cita in citas %}
+  <div class="inscription-card cita-card">
+
+    <!-- Información Principal -->
+    <div class="activity-details">
+      <h4 class="activity-title">
+        <i class="fa-solid fa-heart-pulse"></i> Sesión Psicológica
+      </h4>
+      <p class="activity-meta">
+        <!-- Icono de Psicólogo -->
+        <i class="fa-solid fa-user-md"></i>
+        Psicólogo: {{ cita.psicologo.nombre }}
+      </p>
+      <p class="activity-meta">
+        <!-- Icono de Fecha -->
+        <i class="fa-solid fa-calendar-day"></i>
+        Fecha: {{ cita.dia|date:"d/m/Y" }}
+      </p>
+      <p class="activity-meta">
+        <!-- Icono de Horario -->
+        <i class="fa-solid fa-clock"></i>
+        Horario: {{ cita.horario }}
+      </p>
+      {% if cita.psicologo.especialidad %}
+      <p class="activity-meta">
+        <!-- Icono de Especialidad -->
+        <i class="fa-solid fa-graduation-cap"></i>
+        Especialidad: {{ cita.psicologo.especialidad }}
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Acciones/Estado -->
+    <div class="activity-actions">
+      <span class="status-badge status-confirmada">Confirmada</span>
+
+      <!-- Botón de Cancelación -->
+      <form method="post" action="{% url 'psicologia:cancelar_cita' cita.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-action btn-warning"
+                onclick="return confirm('¿Estás seguro de que quieres cancelar esta cita?')">
+          <i class="fa-solid fa-times"></i> Cancelar
+        </button>
+      </form>
+
+      <!-- Botón de Evaluación (si aplica) -->
+      <a href="{% url 'evaluacion:evaluar' %}?tipo=psicologia&id={{ cita.id }}" class="btn btn-action btn-evaluar">
+        <i class="fa-solid fa-star"></i> Opinar
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>

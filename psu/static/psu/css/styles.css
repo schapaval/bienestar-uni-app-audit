@@ -1,0 +1,230 @@
+/* ——— Base ——— */
+body {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background-color: #ffffff; /* Blanco #ffffff */
+}
+
+/* ——— Header ——— */
+.header {
+    background: #000000; /* Negro (header) */
+    padding: 10px;
+    text-align: left;
+}
+.header .logo {
+    height: 40px;
+}
+
+/* ——— Hero (banner) ——— */
+.hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+.hero-img {
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    display: block;
+}
+/* Desktop: un poco más bajo para no "abrumar" */
+@media (min-width: 1024px) {
+    .hero-img { max-height: 300px; }
+}
+
+/* ——— Secciones ——— */
+.section {
+    padding: 15px;
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.section-header h2 {
+    font-size: 18px;
+    color: #5454e9; /* Azul Icesi */
+}
+.section-header a {
+    font-size: 14px;
+    color: #5454e9; /* Azul Icesi */
+    text-decoration: none;
+}
+
+/* ——— Tarjetas ——— */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.card {
+    background: #ffffff; /* Blanco */
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #cecfd4; /* Gris 2 */
+}
+/* Imagen con proporción fija */
+.card img {
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid #cecfd4; /* Gris 2 */
+}
+
+/* Desktop: centra el contenido y hace las cards más compactas */
+@media (min-width: 1024px) {
+    .section {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+    .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card img {
+        aspect-ratio: 16 / 12;
+    }
+}
+
+/* Texto y botón */
+.card h3 {
+    font-size: 16px;
+    margin: 10px 12px 0;
+    color: #333333; /* Texto oscuro */
+}
+
+.card p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 12px;
+    color: #88898c; /* Gris 1 */
+}
+
+.card p i {
+    color: #5454e9; /* Azul Icesi */
+    width: 16px;
+}
+
+/* ——— Estilos del Botón de Acción ——— */
+.btn-primary {
+    display: block;
+    width: 100%;
+    padding: 10px 15px;
+    background-color: #5454e9; /* Azul Icesi */
+    color: #ffffff; /* Blanco */
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+    box-shadow: 0 4px 6px rgba(84, 84, 233, 0.2);
+    margin: 10px 12px 14px;
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+}
+
+.btn-primary:hover {
+    background-color: #4040d8; /* Azul Icesi más oscuro */
+}
+
+/* ——— Bottom Nav ——— */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: #ffffff; /* Blanco */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid #cecfd4; /* Gris 2 */
+    padding: 8px 0 10px;
+    z-index: 1000;
+}
+
+.bottom-nav a {
+    color: #88898c; /* Gris 1 */
+    text-decoration: none;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 64px;
+    transition: color .15s ease;
+}
+
+.bottom-nav a img {
+    width: 22px;
+    height: 22px;
+    display: block;
+    object-fit: contain;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+/* Pantalla actual */
+.bottom-nav a.active {
+    color: #5454e9; /* Azul Icesi */
+}
+
+.bottom-nav a.active img {
+    filter: invert(30%) sepia(90%) saturate(1900%) hue-rotate(240deg) brightness(100%) contrast(100%);
+}
+
+/* Hover */
+@media (hover:hover) {
+    .bottom-nav a:hover { color: #5454e9; } /* Azul Icesi */
+    .bottom-nav a:hover img {
+        transform: translateY(-2px) scale(1.05);
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+    }
+}
+
+.bottom-nav a:active img { transform: scale(0.96); }
+
+/* Accesibilidad */
+.bottom-nav a:focus-visible {
+    outline: 2px solid #5454e9; /* Azul Icesi */
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+/* Badges */
+.badge-container {
+    margin: 5px 12px;
+}
+
+.badge-success {
+    background-color: #4cb979; /* Verde Icesi */
+    color: white;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* Estados de actividades pasadas */
+.card.pasada {
+    opacity: 0.7;
+    background-color: #f8f9fa;
+}
+
+.card.pasada h3::after {
+    content: " (Finalizada)";
+    font-weight: 400;
+    font-size: 0.9em;
+    color: #88898c; /* Gris 1 */
+}
+
+.no-data-message {
+    text-align: center;
+    color: #88898c; /* Gris 1 */
+    font-style: italic;
+    grid-column: 1 / -1;
+    padding: 20px;
+}

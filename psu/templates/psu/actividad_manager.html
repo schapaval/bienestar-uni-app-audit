@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Actividades PSU</title>
+    <!-- Fuente Plus Jakarta Sans -->
+    <link rel="stylesheet" href="{% static 'deportes/css/styles.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Estilos del Manager (Específicos para PSU) -->
+    <link rel="stylesheet" href="{% static 'psu/css/psu_manager_styles.css' %}">
+</head>
+<body>
+
+<!-- ------------------- HEADER SUPERIOR (Barra Negra con Logo) ------------------- -->
+<header class="top-header">
+    <div class="logo">
+        <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+    </div>
+</header>
+
+<div class="message-container">
+    <!-- Los mensajes de éxito/error se insertarán aquí por JavaScript -->
+</div>
+
+<div class="manager-container">
+    <h1 class="page-title">
+        <i class="fas fa-hand-holding-heart"></i> Panel de Gestión PSU
+    </h1>
+
+    <!-- Nota: Para PSU, mantendremos la navegación simple con una sola sección por ahora. -->
+    <section id="create-actividad" class="form-section is-active">
+        <h2><i class="fas fa-calendar-plus"></i> Crear Nueva Actividad</h2>
+
+        <form id="form-actividad-psu" class="form-grid">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_actividad_psu">
+
+            <!-- Información General -->
+            <div class="form-field">
+                <label for="id_nombre_actividad">Nombre de la Actividad</label>
+                <input type="text" name="nombre_actividad" id="id_nombre_actividad" required maxlength="150" placeholder="Ej: Taller de Manejo del Estrés">
+            </div>
+
+            <div class="form-field">
+                <label for="id_fecha">Fecha de Realización</label>
+                <input type="date" name="fecha" id="id_fecha" required>
+            </div>
+
+            <div class="form-field">
+                <label for="id_imagen_url">URL de Imagen</label>
+                <input type="text" name="imagen_url" id="id_imagen_url"
+                       value="psu/img/default_psu.png" maxlength="255"
+                       placeholder="psu/img/mi_actividad.png">
+                <small>Ruta dentro de la carpeta 'static'</small>
+            </div>
+
+            <!-- Información del Coordinador -->
+            <div class="form-field">
+                <label for="id_nombre_coordinador">Nombre del Coordinador</label>
+                <input type="text" name="nombre_coordinador" id="id_nombre_coordinador" required maxlength="100" placeholder="Ej: Dra. Ana María López">
+            </div>
+
+            <div class="form-field">
+                <label for="id_email_coordinador">Email del Coordinador</label>
+                <input type="email" name="email_coordinador" id="id_email_coordinador" required placeholder="ejemplo@icesi.edu.co">
+            </div>
+
+            <!-- Configuración de Inscripción -->
+            <div class="form-field">
+                <label for="id_inscripcion_directa">
+                    <input type="checkbox" name="inscripcion_directa" id="id_inscripcion_directa">
+                    Permitir inscripción directa por estudiantes
+                </label>
+            </div>
+
+            <div class="form-field" id="cupo_maximo_field" style="display: none;">
+                <label for="id_cupo_maximo">Cupo máximo</label>
+                <input type="number" name="cupo_maximo" id="id_cupo_maximo" min="0" value="0" placeholder="0 = sin límite">
+                <small>Dejar en 0 para cupos ilimitados</small>
+            </div>
+
+            <!-- Descripción (ocupa ancho completo) -->
+            <div class="form-field">
+                <label for="id_descripcion">Descripción Detallada</label>
+                <textarea name="descripcion" id="id_descripcion" required rows="5"
+                          placeholder="Describa los objetivos, agenda, público objetivo y cualquier información relevante de la actividad..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Crear Actividad PSU</button>
+        </form>
+    </section>
+
+</div>
+
+<!-- ------------------- FOOTER DE NAVEGACIÓN ------------------- -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<script>
+    // Mostrar/ocultar campo de cupo máximo según checkbox
+    document.getElementById('id_inscripcion_directa').addEventListener('change', function() {
+        document.getElementById('cupo_maximo_field').style.display = this.checked ? 'block' : 'none';
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- CONFIGURACIÓN Y UTILIDADES ---
+
+        // Define la URL donde se enviarán las peticiones AJAX (Debes definir esta URL en Django)
+        // Ejemplo: Si la vista se llama 'psu_manager_view' en psu/urls.py
+        const managerUrl = '{% url "psu:actividad_manager_view" %}';
+        const form = document.getElementById('form-actividad-psu');
+        const messageContainer = document.querySelector('.message-container');
+
+        // Función para obtener el CSRF token de las cookies
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // Función para mostrar mensajes de alerta
+        function displayMessage(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+
+            let icon = '';
+            if (type === 'success') {
+                icon = '<i class="fas fa-check-circle"></i>';
+            } else if (type === 'error') {
+                icon = '<i class="fas fa-times-circle"></i>';
+            } else if (type === 'warning') {
+                icon = '<i class="fas fa-exclamation-triangle"></i>';
+            }
+            alertDiv.innerHTML = `${icon} <span>${message}</span>`;
+
+            messageContainer.prepend(alertDiv);
+
+            setTimeout(() => alertDiv.classList.add('show'), 10);
+
+            setTimeout(() => {
+                alertDiv.classList.remove('show');
+                alertDiv.addEventListener('transitionend', () => alertDiv.remove());
+            }, 5000);
+        }
+
+        // --- Lógica de Formulario AJAX ---
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const submitButton = this.querySelector('.btn-submit');
+            const originalText = submitButton.textContent;
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Guardando Actividad...';
+
+            try {
+                const response = await fetch(managerUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayMessage(result.message, 'success');
+                    this.reset(); // Limpiar el formulario
+
+                    // Si tienes un selector de fecha, puedes ajustarlo para que vuelva a la fecha actual
+                    document.getElementById('id_fecha').valueAsDate = new Date();
+
+                } else {
+                    // Manejar errores de validación de formulario (ej. campos requeridos, formato de email)
+                    let errorText = 'Ocurrió un error en el servidor.';
+                    if (result.errors) {
+                        // Formatear los errores de Django para mostrarlos de forma legible
+                        errorText = Object.entries(result.errors)
+                            .map(([field, messages]) =>
+                                `[${field.toUpperCase()}] ${Array.isArray(messages) ? messages.join(', ') : messages}`
+                            ).join('; ');
+                    } else if (result.message) {
+                        errorText = result.message;
+                    }
+
+                    displayMessage(`Error al crear actividad: ${errorText}`, 'error');
+                }
+
+            } catch (error) {
+                console.error('Fetch error:', error);
+                displayMessage(`Error de conexión o servidor: ${error.message}`, 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = originalText;
+            }
+        });
+
+        // Inicializar el campo de fecha con la fecha de hoy
+        document.getElementById('id_fecha').valueAsDate = new Date();
+    });
+</script>
+</body>
+</html>

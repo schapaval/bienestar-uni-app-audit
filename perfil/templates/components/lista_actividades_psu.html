@@ -1,0 +1,62 @@
+<div class="activity-section">
+    <h4 class="section-subtitle">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+        Proyectos Sociales ({{ actividades_psu|length }})
+    </h4>
+
+    {% if actividades_psu %}
+    <div class="activity-list">
+        {% for inscripcion in actividades_psu %}
+        <div class="inscription-card psu-card">
+            <div class="activity-details">
+                <h3 class="activity-title">{{ inscripcion.actividad.nombre_actividad }}</h3>
+                <p class="activity-meta">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <strong>Fecha:</strong> {{ inscripcion.actividad.fecha|date:"j F Y"|capfirst }}
+                </p>
+                <p class="activity-meta">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <strong>Coordinador:</strong> {{ inscripcion.actividad.nombre_coordinador }}
+                </p>
+                <p class="activity-meta">
+                    <i class="fa-solid fa-envelope"></i>
+                    <strong>Contacto:</strong> {{ inscripcion.actividad.email_coordinador }}
+                </p>
+                <p class="activity-meta">
+                    <i class="fa-solid fa-clock"></i>
+                    <strong>Inscrito desde:</strong> {{ inscripcion.fecha_inscripcion|date:"j M Y" }}
+                </p>
+            </div>
+
+            <div class="activity-actions">
+                <span class="status-badge status-activa">Inscrito</span>
+                <a href="{% url 'psu:detalle_actividad' inscripcion.actividad.id %}"
+                   class="btn-action" style="background-color: #e9683b; color: white;">
+                    <i class="fa-solid fa-eye"></i> Ver Detalles
+                </a>
+                <button class="btn-action btn-warning"
+                        onclick="confirmarCancelacionPSU('{{ inscripcion.actividad.nombre_actividad }}', '{% url "psu:cancelar_inscripcion" inscripcion.actividad.id %}')">
+                <i class="fa-solid fa-user-minus"></i> Cancelar
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-hand-holding-heart fa-2x" style="color: #e9683b;"></i>
+        <p>No estás inscrito en ningún proyecto social</p>
+        <a href="{% url 'psu:lista_actividades' %}" class="btn-primary" style="background-color: #e9683b; border: none;">
+            <i class="fa-solid fa-hand-holding-heart"></i> Explorar Proyectos Sociales
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function confirmarCancelacionPSU(nombreActividad, urlCancelacion) {
+        if (confirm(`¿Estás seguro de que quieres cancelar tu inscripción en "${nombreActividad}"?`)) {
+            window.location.href = urlCancelacion;
+        }
+    }
+</script>

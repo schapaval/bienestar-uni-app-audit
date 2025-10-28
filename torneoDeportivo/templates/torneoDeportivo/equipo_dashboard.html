@@ -1,0 +1,370 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Equipos - ICESI</title>
+  <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneo_styles.css' %}">
+  <link rel="stylesheet" href="{% static 'torneoDeportivo/css/equipo_dashboard.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Chart.js para gráficas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="container-narrow">
+
+  <!-- Hero Card -->
+  <section class="hero-card">
+    <img
+            class="hero-bg"
+            src="{% static 'torneoDeportivo/img/hero-copa.png' %}"
+            alt="Banner Copa ICESI"
+            onerror="this.style.display='none'; this.closest('.hero-card').style.backgroundColor='#1a1a1a';"
+    />
+    <h1 class="hero-title">Dashboard de Equipos</h1>
+  </section>
+
+  <!-- Navegación -->
+  <nav class="tabs">
+    <a href="{% url 'torneoDeportivo:torneo_index' %}" class="tab">Torneos</a>
+    <a href="{% url 'torneoDeportivo:equipo_dashboard' %}" class="tab is-active">Estadísticas Equipos</a>
+    {% if user.is_authenticated and user.es_colaborador %}
+    <a href="{% url 'torneoDeportivo:torneo_manager_view' %}" class="tab">Gestión</a>
+    {% endif %}
+  </nav>
+
+  <!-- Selector de Equipo -->
+  <div class="team-selector-container">
+    <div class="selector-header">
+      <h2><i class="fas fa-chart-line"></i> Análisis de Rendimiento</h2>
+      <p>Selecciona un equipo para ver sus estadísticas detalladas</p>
+    </div>
+
+    <div class="team-selector">
+      <select id="equipo-select" class="equipo-select">
+        <option value="">Selecciona un equipo...</option>
+        {% for equipo in equipos %}
+        <option value="{{ equipo.id }}"
+                {% if equipo_seleccionado and equipo.id == equipo_seleccionado.id %}selected{% endif %}>
+          {{ equipo.nombre }}
+        </option>
+        {% endfor %}
+      </select>
+      <button id="ver-estadisticas" class="btn-analizar">
+        <i class="fas fa-chart-bar"></i> Ver Estadísticas
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="content">
+    {% if error %}
+    <div class="error-message">
+      <i class="fas fa-exclamation-triangle"></i>
+      {{ error }}
+    </div>
+    {% endif %}
+
+    {% if equipo_seleccionado and estadisticas %}
+    <!-- Header del Equipo Seleccionado -->
+    <div class="team-header">
+      <div class="team-identity">
+        {% if equipo_seleccionado.logo_url %}
+        <img src="{% static equipo_seleccionado.logo_url %}" alt="{{ equipo_seleccionado.nombre }}" class="team-logo-large">
+        {% else %}
+        <div class="team-logo-large team-logo-fallback">
+          {{ equipo_seleccionado.nombre|slice:":2"|upper }}
+        </div>
+        {% endif %}
+        <div class="team-info">
+          <h1 class="team-name">{{ equipo_seleccionado.nombre }}</h1>
+          {% if torneo_actual %}
+          <p class="team-tournament">Torneo: {{ torneo_actual.nombre }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="team-efectividad">
+        <div class="efectividad-circle">
+          <div class="circle-progress" data-percent="{{ estadisticas.resumen.efectividad }}">
+            <span class="percent">{{ estadisticas.resumen.efectividad }}%</span>
+          </div>
+        </div>
+        <p class="efectividad-label">Efectividad</p>
+      </div>
+    </div>
+
+    <!-- Grid de Estadísticas -->
+    <div class="stats-grid">
+
+      <!-- Tarjeta 1: Resumen de Resultados -->
+      <div class="stat-card result-card">
+        <h3 class="card-title">
+          <i class="fas fa-trophy"></i> Resumen de Resultados
+        </h3>
+        <div class="result-stats">
+          <div class="result-item victoria">
+            <span class="result-count">{{ estadisticas.resumen.partidos_ganados }}</span>
+            <span class="result-label">Victorias</span>
+            <span class="result-percent">{{ estadisticas.porcentajes.ganados }}%</span>
+          </div>
+          <div class="result-item empate">
+            <span class="result-count">{{ estadisticas.resumen.partidos_empatados }}</span>
+            <span class="result-label">Empates</span>
+            <span class="result-percent">{{ estadisticas.porcentajes.empatados }}%</span>
+          </div>
+          <div class="result-item derrota">
+            <span class="result-count">{{ estadisticas.resumen.partidos_perdidos }}</span>
+            <span class="result-label">Derrotas</span>
+            <span class="result-percent">{{ estadisticas.porcentajes.perdidos }}%</span>
+          </div>
+        </div>
+        <div class="total-partidos">
+          Total: {{ estadisticas.resumen.total_partidos }} partidos
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Gráfica de Distribución -->
+      <div class="stat-card chart-card">
+        <h3 class="card-title">
+          <i class="fas fa-chart-pie"></i> Distribución de Resultados
+        </h3>
+        <div class="chart-container">
+          <canvas id="resultadosChart" width="200" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3: Estadísticas Ofensivas -->
+      <div class="stat-card offensive-card">
+        <h3 class="card-title">
+          <i class="fas fa-futbol"></i> Estadísticas Ofensivas
+        </h3>
+        <div class="stat-numbers">
+          <div class="stat-number-item">
+            <span class="stat-value">{{ estadisticas.resumen.goles_a_favor }}</span>
+            <span class="stat-label">Goles a Favor</span>
+          </div>
+          <div class="stat-number-item">
+            <span class="stat-value">{{ estadisticas.promedios.goles_favor_por_partido }}</span>
+            <span class="stat-label">Promedio por Partido</span>
+          </div>
+          <div class="stat-number-item highlight">
+            <span class="stat-value">+{{ estadisticas.resumen.diferencia_goles }}</span>
+            <span class="stat-label">Diferencia de Goles</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 4: Estadísticas Defensivas -->
+      <div class="stat-card defensive-card">
+        <h3 class="card-title">
+          <i class="fas fa-shield-alt"></i> Estadísticas Defensivas
+        </h3>
+        <div class="stat-numbers">
+          <div class="stat-number-item">
+            <span class="stat-value">{{ estadisticas.resumen.goles_en_contra }}</span>
+            <span class="stat-label">Goles en Contra</span>
+          </div>
+          <div class="stat-number-item">
+            <span class="stat-value">{{ estadisticas.promedios.goles_contra_por_partido }}</span>
+            <span class="stat-label">Promedio por Partido</span>
+          </div>
+          <div class="stat-number-item">
+            <span class="stat-value">{{ estadisticas.resumen.puntos }}</span>
+            <span class="stat-label">Puntos Totales</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 5: Rachas y Tendencias -->
+      <div class="stat-card streaks-card">
+        <h3 class="card-title">
+          <i class="fas fa-fire"></i> Rachas y Tendencias
+        </h3>
+        <div class="streaks-content">
+          <div class="streak-item">
+            <span class="streak-label">Racha Actual:</span>
+            <div class="streak-badges">
+              {% for resultado in estadisticas.rachas.actual %}
+              <span class="streak-badge {{ resultado|lower }}">{{ resultado }}</span>
+              {% empty %}
+              <span class="no-data">Sin partidos recientes</span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="streak-item">
+            <span class="streak-label">Mayor Racha de Victorias:</span>
+            <span class="streak-value">{{ estadisticas.rachas.mayor_victorias }} partidos</span>
+          </div>
+          <div class="streak-item">
+            <span class="streak-label">Puntos por Partido:</span>
+            <span class="streak-value">{{ estadisticas.promedios.puntos_por_partido }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 6: Partidos Recientes -->
+      <div class="stat-card recent-card">
+        <h3 class="card-title">
+          <i class="fas fa-history"></i> Últimos 5 Partidos
+        </h3>
+        <div class="recent-matches">
+          {% for partido in estadisticas.partidos_recientes %}
+          <div class="recent-match {{ partido.resultado }}">
+            <div class="match-date">{{ partido.fecha }}</div>
+            <div class="match-info">
+              <span class="vs-label">vs</span>
+              <span class="opponent">{{ partido.oponente }}</span>
+            </div>
+            <div class="match-result">
+              <span class="score {{ partido.resultado }}">{{ partido.marcador }}</span>
+              <span class="result-badge {{ partido.resultado }}">
+                                {% if partido.resultado == 'victoria' %}V{% endif %}
+                                {% if partido.resultado == 'derrota' %}D{% endif %}
+                                {% if partido.resultado == 'empate' %}E{% endif %}
+                            </span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="no-matches">No hay partidos recientes</div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div> <!-- Fin del stats-grid -->
+
+    {% elif equipo_seleccionado and not estadisticas %}
+    <div class="empty-dashboard">
+      <i class="fas fa-chart-line"></i>
+      <h3>No hay datos disponibles</h3>
+      <p>No se encontraron partidos finalizados para {{ equipo_seleccionado.nombre }} en el torneo actual.</p>
+    </div>
+    {% else %}
+    <div class="welcome-dashboard">
+      <div class="welcome-content">
+        <i class="fas fa-analytics"></i>
+        <h3>Bienvenido al Dashboard de Equipos</h3>
+        <p>Selecciona un equipo del menú desplegable para ver sus estadísticas detalladas de rendimiento, análisis de resultados y tendencias del torneo.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <i class="fas fa-chart-pie" style="color: #5454e9;"></i>
+            <span>Distribución de resultados</span>
+          </div>
+          <div class="feature-item">
+            <i class="fas fa-futbol" style="color: #4cb979;"></i>
+            <span>Estadísticas ofensivas y defensivas</span>
+          </div>
+          <div class="feature-item">
+            <i class="fas fa-fire" style="color: #e9683b;"></i>
+            <span>Seguimiento de rachas</span>
+          </div>
+          <div class="feature-item">
+            <i class="fas fa-history" style="color: #865cf0;"></i>
+            <span>Partidos recientes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+
+</div>
+
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<div style="height: 72px;"></div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Navegación del selector de equipos
+    const equipoSelect = document.getElementById('equipo-select');
+    const btnAnalizar = document.getElementById('ver-estadisticas');
+
+    btnAnalizar.addEventListener('click', function() {
+      const equipoId = equipoSelect.value;
+      if (equipoId) {
+        window.location.href = `/torneoDeportivo/equipos/dashboard/${equipoId}/`;
+      }
+    });
+
+    // También permitir Enter en el select
+    equipoSelect.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        btnAnalizar.click();
+      }
+    });
+
+    {% if equipo_seleccionado and estadisticas %}
+    // Configuración de la gráfica de pastel
+    const ctx = document.getElementById('resultadosChart').getContext('2d');
+    const resultadosChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Victorias', 'Empates', 'Derrotas'],
+        datasets: [{
+          data: [
+            {{ estadisticas.resumen.partidos_ganados }},
+          {{ estadisticas.resumen.partidos_empatados }},
+    {{ estadisticas.resumen.partidos_perdidos }}
+  ],
+    backgroundColor: [
+      '#4cb979',  // Verde Icesi - Victorias
+      '#e4eb60',  // Amarillo Icesi - Empates
+      '#e9683b'   // Naranja Icesi - Derrotas
+    ],
+            borderColor: '#ffffff',
+            borderWidth: 2
+  }]
+  },
+    options: {
+      responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+        legend: {
+          position: 'bottom',
+                  labels: {
+            padding: 20,
+                    usePointStyle: true,
+                    font: {
+              family: "'Plus Jakarta Sans', sans-serif",
+                      size: 12
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const label = context.label || '';
+              const value = context.raw || 0;
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const percentage = Math.round((value / total) * 100);
+              return `${label}: ${value} (${percentage}%)`;
+            }
+          }
+        }
+      },
+      cutout: '65%'
+    }
+  });
+
+    // Animación del círculo de efectividad
+    const progressCircle = document.querySelector('.circle-progress');
+    const percent = progressCircle.dataset.percent;
+
+    setTimeout(() => {
+      progressCircle.style.setProperty('--percent', `${percent}%`);
+    }, 100);
+    {% endif %}
+  });
+</script>
+</body>
+</html>

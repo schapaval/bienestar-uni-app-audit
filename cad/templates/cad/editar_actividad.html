@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Actividad - {{ object.nombre }}</title>
+  <link rel="stylesheet" href="{% static 'cad/css/cad_gestor_activ.css' %}">
+  <link rel="stylesheet" href="{% static 'cad/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'cad/css/cad_edicion_styles.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container edicion-container">
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a href="{% url 'cad:lista_actividades' %}">CAD</a>
+    <span>/</span>
+    <a href="{% url 'cad:lista_edicion_actividades' %}">Gestión</a>
+    <span>/</span>
+    <span>Editar {{ object.nombre }}</span>
+  </nav>
+
+  <div class="form-card">
+    <div class="form-header">
+      <h1>
+        <i class="fas fa-edit" style="color: #4cb979;"></i>
+        Editar Actividad: {{ object.nombre }}
+      </h1>
+      <p>Actualiza la información de esta actividad del Centro Artístico Deportivo</p>
+    </div>
+
+    <form method="post" class="edit-form">
+      {% csrf_token %}
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="id_nombre">Nombre de la Actividad</label>
+          <input type="text" name="nombre" id="id_nombre" value="{{ form.nombre.value }}" required>
+          {% if form.nombre.errors %}
+          <div class="error-message">{{ form.nombre.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_tipo">Tipo de Actividad</label>
+          <select name="tipo" id="id_tipo" required>
+            <option value="">Seleccione el tipo</option>
+            {% for value, label in ACTIVIDAD_TIPO_CHOICES %}
+            <option value="{{ value }}" {% if form.tipo.value == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+          {% if form.tipo.errors %}
+          <div class="error-message">{{ form.tipo.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-field full-width">
+          <label for="id_descripcion">Descripción</label>
+          <textarea name="descripcion" id="id_descripcion" rows="5" required>{{ form.descripcion.value }}</textarea>
+          {% if form.descripcion.errors %}
+          <div class="error-message">{{ form.descripcion.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-field full-width">
+          <label for="id_imagen_url">URL de Imagen</label>
+          <input type="text" name="imagen_url" id="id_imagen_url"
+                 value="{{ form.imagen_url.value }}"
+                 placeholder="Ej: cad/img/mi_actividad.jpg" required>
+          <small>Ruta dentro de la carpeta 'static'</small>
+          {% if form.imagen_url.errors %}
+          <div class="error-message">{{ form.imagen_url.errors }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">
+          <i class="fas fa-save"></i> Guardar Cambios
+        </button>
+        <a href="{% url 'cad:lista_edicion_actividades' %}" class="btn btn-secondary">
+          <i class="fas fa-times"></i> Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<!-- Navbar inferior -->
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+/* ------------------------------------------------------------------- */
+/* GENERAL Y LAYOUT (Asegura el scroll) */
+/* ------------------------------------------------------------------- */
+
+.perfil-dashboard {
+    /* Mantiene el contenedor principal centrado y con límites */
+    max-width: 900px;
+    margin: 20px auto 80px auto; /* 80px abajo para dejar espacio al navbar fijo */
+    padding: 0 15px;
+}
+
+.profile-content {
+    /* Aquí permitimos que el contenido de las tarjetas sea scrolleable si es muy largo */
+    margin-top: 20px;
+    padding-bottom: 20px; /* Espacio extra al final */
+}
+
+/* ------------------------------------------------------------------- */
+/* LISTADO DE ACTIVIDADES (Contenedor de Tarjetas) */
+/* ------------------------------------------------------------------- */
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ------------------------------------------------------------------- */
+/* TARJETA DE INSCRIPCIÓN (inscription-card) */
+/* ------------------------------------------------------------------- */
+
+.inscription-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.inscription-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.activity-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.activity-title {
+    font-size: 1.15em;
+    font-weight: 700;
+    color: #0033a0; /* Azul ICESI */
+    margin: 0;
+}
+
+.activity-meta {
+    font-size: 0.9em;
+    color: #555;
+    margin: 0;
+}
+
+.activity-meta i {
+    margin-right: 5px;
+    color: #a0a0a0;
+}
+
+/* Icono (El icono grande de la izquierda, que quitaste, pero mantenemos el contenedor por si acaso) */
+.status-icon {
+    display: none; /* Eliminamos el icono grande */
+}
+
+/* ------------------------------------------------------------------- */
+/* ACCIONES Y ESTADO */
+/* ------------------------------------------------------------------- */
+
+.activity-actions {
+    display: flex;
+    flex-direction: column; /* Apila los botones en móvil y desktop */
+    align-items: flex-end;
+    gap: 8px;
+    margin-left: 20px;
+}
+
+/* Botones de Acción */
+.btn-action {
+    padding: 8px 15px;
+    font-size: 0.9em;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.2s, opacity 0.2s;
+    min-width: 120px; /* Ancho consistente para los botones */
+    text-align: center;
+}
+
+.btn-evaluar {
+    background-color: #f7b000; /* Amarillo/Naranja de Éxito */
+    color: #0033a0;
+}
+
+.btn-evaluar:hover {
+    background-color: #e6a000;
+}
+
+.btn-secondary.disabled {
+    background-color: #f0f0f0;
+    color: #999;
+    cursor: not-allowed;
+}
+
+/* Badge de Estado */
+.status-badge {
+    padding: 5px 10px;
+    font-size: 0.8em;
+    font-weight: 700;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.status-activa {
+    background-color: #e6f7ff;
+    color: #0033a0;
+    border: 1px solid #0033a0;
+}
+
+.status-cancelada {
+    background-color: #fcebeb;
+    color: #cc0000;
+}
+
+.status-completada {
+    background-color: #e6ffe6;
+    color: #008000;
+}
+
+/* Media Query para pantallas más pequeñas (movil) */
+@media (max-width: 600px) {
+    .inscription-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .activity-actions {
+        width: 100%;
+        flex-direction: row; /* Botones uno al lado del otro en móvil */
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+    .btn-action {
+        flex: 1; /* Ocupan el espacio disponible */
+        min-width: unset;
+    }
+}

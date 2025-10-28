@@ -1,0 +1,181 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Bienestar</title>
+    <!-- Asumimos que los estilos base son suficientes o puedes crear 'perfil.css' -->
+    <link rel="stylesheet" href="{% static 'deportes/css/styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos específicos del Perfil */
+        .perfil-container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            margin-bottom: 80px;
+        }
+        .perfil-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #cecfd4; /* Gris 2 */
+            margin-bottom: 25px;
+        }
+        .perfil-header h1 {
+            color: #5454e9; /* Azul Icesi */
+            font-size: 2rem;
+            margin: 0;
+        }
+        .perfil-info-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        .perfil-info-card p {
+            font-size: 1rem;
+            color: #333;
+            margin: 8px 0;
+        }
+        .perfil-info-card strong {
+            font-weight: 700;
+            color: #5454e9; /* Azul Icesi */
+            display: inline-block;
+            min-width: 80px;
+        }
+
+        /* Sección de Actividades */
+        .actividades-section h2 {
+            font-size: 1.5rem;
+            color: #333;
+            border-bottom: 2px solid #cecfd4; /* Gris 2 */
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Estilo de Tarjeta de Actividad Inscrita (Similar a Detalle) */
+        .actividad-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+            border-left: 5px solid #4cb979; /* Verde Icesi para actividades activas */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .actividad-details {
+            flex-grow: 1;
+        }
+        .actividad-details h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #5454e9; /* Azul Icesi */
+            margin: 0 0 5px 0;
+        }
+        .actividad-meta p {
+            margin: 4px 0;
+            font-size: 0.9rem;
+            color: #88898c; /* Gris 1 */
+        }
+        .actividad-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px; /* Espacio en móvil */
+        }
+        .btn-evaluar {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            background-color: #e4eb60; /* Amarillo Icesi */
+            color: #333;
+            transition: background-color 0.2s ease;
+        }
+        .btn-evaluar:hover {
+            background-color: #d1d857;
+        }
+
+        /* Responsive */
+        @media (min-width: 600px) {
+            .actividad-actions {
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header (Se usa el mismo estilo de la aplicación 'deportes') -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="perfil-container">
+
+    <div class="perfil-header">
+        <h1>Mi Perfil de Estudiante</h1>
+    </div>
+
+    <!-- Tarjeta de Información del Usuario -->
+    <div class="perfil-info-card">
+        <p><strong>Nombre:</strong> {{ perfil.user.get_full_name|default:perfil.user.username }}</p>
+        <p><strong>Correo:</strong> {{ perfil.user.email }}</p>
+        <p><strong>Carrera:</strong> {{ perfil.get_carrera_display }}</p>
+        <!-- Aquí podríamos añadir un botón para editar el perfil -->
+    </div>
+
+    <!-- Sección de Actividades Inscritas -->
+    <div class="actividades-section">
+        <h2>Actividades Inscritas ({{ actividades_inscritas|length }})</h2>
+
+        {% if actividades_inscritas %}
+        {% for inscripcion in actividades_inscritas %}
+        <div class="actividad-card">
+            <div class="actividad-details">
+                <!-- Nombre del Deporte / Actividad -->
+                <h3>{{ inscripcion.horario.deporte.nombre }}</h3>
+
+                <!-- Detalles del Horario -->
+                <div class="actividad-meta">
+                    <p>Día: <strong>{{ inscripcion.horario.dia }}</strong> | Hora: <strong>{{ inscripcion.horario.horario }}</strong></p>
+                    <p>Profesor: {{ inscripcion.horario.profesor }} | Espacio: {{ inscripcion.horario.espacio }}</p>
+                    <p>Estado: <span style="font-weight: 700; color: #4cb979;">{{ inscripcion.estado }}</span></p>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="actividad-actions">
+                {% if not inscripcion.evaluada %}
+                <!-- Botón de Opinar/Evaluar (usando Amarillo Icesi) -->
+                <!-- La URL 'evaluar_actividad' la definiremos después -->
+                <a href="#" class="btn-evaluar">Opinar / Evaluar</a>
+                {% else %}
+                <span style="color: #88898c; font-style: italic; font-size: 0.9rem;">Ya evaluado.</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="no-horarios" style="border-left: 5px solid #e9683b;">
+            Aún no te has inscrito en ninguna actividad. ¡Explora los deportes disponibles!
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Navbar inferior -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

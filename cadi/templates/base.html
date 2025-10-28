@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Bienestar{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand"><a href="{% url 'cadi:list' %}">Bienestar Universitario</a></div>
+      <nav class="nav">
+        <a href="{% url 'cadi:list' %}">Actividades</a>
+        <a class="primary" href="{% url 'cadi:create' %}">Publicar</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container stack">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

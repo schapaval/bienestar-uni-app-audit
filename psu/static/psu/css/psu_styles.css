@@ -1,0 +1,213 @@
+/* ------------------------------------------- */
+/* Estilos específicos de la aplicación PSU    */
+/* Usando colores ICESI: Naranja #e9683b       */
+/* ------------------------------------------- */
+
+:root {
+    --color-primary-psu: #e9683b; /* Naranja Icesi */
+    --color-secondary: #5454e9;   /* Azul Icesi */
+    --color-success: #4cb979;     /* Verde Icesi */
+    --color-warning: #e4eb60;     /* Amarillo Icesi */
+    --color-danger: #865cf0;      /* Morado Icesi (usado para cancelar) */
+    --color-gray-1: #88898c;
+    --color-gray-2: #cecfd4;
+    --color-white: #ffffff;
+    --color-text-dark: #333333;
+}
+
+/* Permite scroll vertical en el body */
+body {
+    overflow-y: auto;
+    min-height: 100vh;
+}
+
+.hero-psu .hero-img {
+    height: 250px;
+    object-fit: cover;
+}
+
+.section-header h2 {
+    color: var(--color-primary-psu); /* Naranja Icesi */
+    border-bottom: 2px solid var(--color-primary-psu);
+    padding-bottom: 5px;
+}
+
+/* Botones PSU específicos */
+.btn-inscripcion-psu {
+    background-color: var(--color-primary-psu) !important; /* Naranja Icesi */
+    color: var(--color-white) !important;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(233, 104, 59, 0.2);
+}
+
+.btn-inscripcion-psu:hover {
+    background-color: #d8572a !important; /* Naranja más oscuro */
+    color: var(--color-white) !important;
+}
+
+.btn-cancelar-psu {
+    background-color: var(--color-danger) !important; /* Morado Icesi */
+    color: var(--color-white) !important;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(134, 92, 240, 0.2);
+}
+
+.btn-cancelar-psu:hover {
+    background-color: #7548e0 !important; /* Morado más oscuro */
+    color: var(--color-white) !important;
+}
+
+.btn-contactar-psu {
+    background-color: var(--color-secondary) !important; /* Azul Icesi */
+    color: var(--color-white) !important;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(84, 84, 233, 0.2);
+}
+
+.btn-contactar-psu:hover {
+    background-color: #4040d8 !important; /* Azul más oscuro */
+    color: var(--color-white) !important;
+}
+
+/* Contenedor de acciones */
+.horario-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+/* Badges de estado con colores ICESI */
+.badge-success {
+    background-color: var(--color-success); /* Verde Icesi */
+    color: var(--color-white);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-info {
+    background-color: var(--color-secondary); /* Azul Icesi */
+    color: var(--color-white);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-warning {
+    background-color: var(--color-warning); /* Amarillo Icesi */
+    color: var(--color-text-dark);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-danger {
+    background-color: var(--color-danger); /* Morado Icesi */
+    color: var(--color-white);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Estilos para el header de detalles */
+.detalle-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.detalle-header h1 {
+    margin-right: 15px;
+    margin-bottom: 0;
+    color: var(--color-primary-psu); /* Naranja Icesi */
+}
+
+.fecha-etiqueta {
+    background-color: var(--color-gray-2);
+    color: var(--color-text-dark);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+/* Mensajes de alerta */
+.messages-container {
+    margin: 20px 0;
+}
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background-color: #f0f9f4;
+    color: #065f46;
+    border-left-color: var(--color-success); /* Verde Icesi */
+}
+
+.alert-error {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border-left-color: var(--color-danger); /* Morado Icesi */
+}
+
+.alert-warning {
+    background-color: #fffbeb;
+    color: #92400e;
+    border-left-color: var(--color-warning); /* Amarillo Icesi */
+}
+
+/* Sección de contacto PSU */
+.contacto-psu .horario-card {
+    border-left: 5px solid var(--color-primary-psu); /* Naranja Icesi */
+}
+
+.contacto-psu .dia-label {
+    color: var(--color-primary-psu); /* Naranja Icesi */
+}
+
+.contacto-psu .horario-meta a {
+    color: var(--color-secondary); /* Azul Icesi */
+    text-decoration: none;
+}
+
+.contacto-psu .horario-meta a:hover {
+    text-decoration: underline;
+}

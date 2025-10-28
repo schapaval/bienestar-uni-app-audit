@@ -1,0 +1,127 @@
+<!-- perfil/components/lista_actividades_cad.html -->
+<div class="activity-section cad-section">
+  <h4 class="section-subtitle">
+    <i class="fa-solid fa-palette"></i>
+    Centro Artístico Deportivo ({{ actividades_cad|length }})
+  </h4>
+
+  {% if actividades_cad %}
+  <div class="activity-list">
+    {% for inscripcion in actividades_cad %}
+    <div class="inscription-card cad-card">
+      <div class="activity-details">
+        <h4 class="activity-title">
+          {{ inscripcion.horario.actividad.nombre }}
+        </h4>
+        <p class="activity-meta">
+          <i class="fa-solid fa-tag"></i>
+          <strong>Tipo:</strong> {{ inscripcion.horario.actividad.get_tipo_display }}
+        </p>
+        <p class="activity-meta">
+          <i class="fa-solid fa-calendar-day"></i>
+          <strong>Horario:</strong> {{ inscripcion.horario.dia }} de {{ inscripcion.horario.horario }}
+        </p>
+        <p class="activity-meta">
+          <i class="fa-solid fa-location-dot"></i>
+          <strong>Lugar:</strong> {{ inscripcion.horario.espacio }}
+        </p>
+        <p class="activity-meta">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <strong>Instructor:</strong> {{ inscripcion.horario.profesor }}
+        </p>
+        <p class="activity-meta">
+          <i class="fa-solid fa-clock"></i>
+          <strong>Inscrito desde:</strong> {{ inscripcion.fecha_inscripcion|date:"j M Y" }}
+        </p>
+      </div>
+
+      <div class="activity-actions">
+                <span class="status-badge status-{{ inscripcion.estado|lower }}">
+                    {{ inscripcion.estado }}
+                </span>
+
+        <!-- Botón para ver detalles de la actividad -->
+        <a href="{% url 'cad:detalle_actividad' inscripcion.horario.actividad.id %}"
+           class="btn btn-action" style="background-color: #865cf0; color: white;">
+          <i class="fa-solid fa-eye"></i> Ver Detalles
+        </a>
+
+        <!-- Botón de evaluación (si aplica) -->
+        {% if not inscripcion.evaluada and inscripcion.estado == 'Activa' %}
+        <a href="{% url 'evaluacion:evaluar' %}?tipo=cad&id={{ inscripcion.id }}"
+           class="btn btn-action btn-evaluar">
+          <i class="fa-solid fa-star"></i> Opinar
+        </a>
+        {% endif %}
+
+        <!-- Botón de cancelación (si está activa) -->
+        {% if inscripcion.estado == 'Activa' %}
+        <button class="btn btn-action btn-warning"
+                onclick="confirmarCancelacionCAD('{{ inscripcion.horario.actividad.nombre }}', '{{ inscripcion.id }}')">
+          <i class="fa-solid fa-times"></i> Cancelar
+        </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa-solid fa-palette fa-2x" style="color: #865cf0;"></i>
+    <p>No estás inscrito en actividades del Centro Artístico Deportivo</p>
+    <a href="{% url 'cad:lista_actividades' %}" class="btn-primary" style="background-color: #865cf0; border: none;">
+      <i class="fa-solid fa-palette"></i> Explorar Actividades CAD
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  function confirmarCancelacionCAD(nombreActividad, inscripcionId) {
+    if (confirm(`¿Estás seguro de que quieres cancelar tu inscripción en "${nombreActividad}"?`)) {
+      // Aquí puedes implementar la lógica de cancelación
+      // Por ahora mostraremos un mensaje ya que la funcionalidad completa requiere más desarrollo
+      alert('Función de cancelación para actividades CAD en desarrollo. Por ahora, contacta al administrador.');
+
+      // Para una implementación completa, necesitaríamos:
+      // 1. Una URL para cancelar inscripciones CAD
+      // 2. Una vista que maneje la cancelación
+      // 3. Lógica para actualizar el estado
+      /*
+      fetch(`/cad/cancelar-inscripcion/${inscripcionId}/`, {
+          method: 'POST',
+          headers: {
+              'X-CSRFToken': getCSRFToken(),
+              'Content-Type': 'application/json',
+          },
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              alert(data.message);
+              window.location.reload();
+          } else {
+              alert('Error: ' + data.message);
+          }
+      });
+      */
+    }
+  }
+
+  // Función auxiliar para obtener el token CSRF
+  function getCSRFToken() {
+    const name = 'csrftoken';
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+</script>

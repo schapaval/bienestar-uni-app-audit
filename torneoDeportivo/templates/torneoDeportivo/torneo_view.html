@@ -1,0 +1,271 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ torneo_nombre }} - {% if view_name == 'tabla' %}Tabla{% elif view_name == 'estadisticas' %}Estadísticas{% else %}Partidos{% endif %}</title>
+    <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneo_styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header negro con logo (simulando el componente HeaderIcesi) -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<!-- Hero Card y Contenido Principal -->
+<div class="container-narrow">
+
+    <!-- Hero Card con Título y Fondo -->
+    <section class="hero-card">
+        <img
+                class="hero-bg"
+                src="{% static 'torneoDeportivo/img/hero-copa.png' %}"
+                alt="Banner Copa ICESI"
+                onerror="this.style.display='none'; this.closest('.hero-card').style.backgroundColor='#1a1a1a';"
+        />
+        <h1 class="hero-title">{{ torneo_nombre }}</h1> <!-- Título dinámico -->
+    </section>
+
+    <!-- Tabs y Etapa -->
+    <nav class="tabs">
+        {% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo_slug as partidos_url %}
+        {% url 'torneoDeportivo:torneo_tabla' torneo_slug=torneo_slug as tabla_url %}
+        {% url 'torneoDeportivo:torneo_estadisticas' torneo_slug=torneo_slug as estadisticas_url %}
+
+        <a href="{{ partidos_url }}?fase={{ current_fase|urlencode }}" class="tab {% if view_name == 'partidos' %}is-active{% endif %}">Partidos</a>
+        <a href="{{ tabla_url }}?fase={{ current_fase|urlencode }}" class="tab {% if view_name == 'tabla' %}is-active{% endif %}">Tabla</a>
+        <a href="{{ estadisticas_url }}?fase={{ current_fase|urlencode }}" class="tab {% if view_name == 'estadisticas' %}is-active{% endif %}">Estadísticas</a>
+        <a href="{% url 'torneoDeportivo:torneo_index' %}" class="tab">Todos los Torneos</a>
+        <a href="{% url 'torneoDeportivo:equipo_dashboard' %}" class="tab">Dashboard Equipos</a>
+
+        {% if user.is_authenticated and user.es_colaborador %}
+        {% url 'torneoDeportivo:torneo_editar_partidos' torneo_slug=torneo_slug as editar_url %}
+        <a href="{{ editar_url }}?fase={{ current_fase|urlencode }}" class="tab {% if view_name == 'editar_partidos' %}is-active{% endif %}">Editar</a>
+        {% endif %}
+    </nav>
+
+    <!-- Selector de Fase -->
+    <div class="stage-header">
+        <label for="fase-select" class="sr-only">Seleccionar Fase del Torneo</label>
+        <select id="fase-select" class="fase-selector">
+            {% for fase_option in all_fases %}
+            <option value="{{ fase_option }}" {% if fase_option == current_fase %}selected{% endif %}>
+                {{ fase_option }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="content">
+
+        {% if error %}
+        <p class="empty-state">{{ error }}</p>
+        {% elif view_name == 'partidos' %}
+        <!-- *** PESTAÑA DE PARTIDOS *** -->
+        {% if tournament_data %}
+        {% for day_data in tournament_data %}
+        <div class="day-block">
+            <!-- Day Header -->
+            <div class="day-header">
+                <div class="day-name">{{ day_data.day }}</div>
+                <div class="day-date">{{ day_data.date }}</div>
+            </div>
+
+            <!-- Groups and Matches -->
+            {% for group in day_data.groups %}
+            <section class="group-block">
+                <div class="group-title">{{ group.name }}</div>
+                <div class="group-body">
+                    {% for match in group.matches %}
+                    <div class="match-row">
+
+                        <!-- Equipos -->
+                        <div class="match-teams">
+                            <div class="team-line">
+                                {% include 'components/team_avatar.html' with name=match.home.name img_url=match.home.img_url %}
+                                <span class="team-name">{{ match.home.name }}</span>
+                            </div>
+                            <div class="divider-v"></div>
+                            <div class="team-line">
+                                {% include 'components/team_avatar.html' with name=match.away.name img_url=match.away.img_url %}
+                                <span class="team-name">{{ match.away.name }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Marcador / Hora -->
+                        <div class="match-score">
+                            {% if match.score %}
+                            <span class="score-num">{{ match.score.home }}</span>
+                            <span class="score-sep"></span>
+                            <span class="score-num">{{ match.score.away }}</span>
+                            {% else %}
+                            <span class="match-time">{{ match.time }}</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Estado -->
+                        <div class="match-status">
+                                                <span class="status-pill {% if match.status and match.status == 'Finalizado' %}done{% else %}pending{% endif %}">
+                                                    {% if match.status %}{{ match.status|slice:":3"|upper }}{% else %}VS{% endif %}
+                                                </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty-state">No hay partidos programados para la fase: **{{ current_fase }}** en el torneo **{{ torneo_nombre }}**.</p>
+        {% endif %}
+
+        {% elif view_name == 'tabla' %}
+        <!-- *** PESTAÑA DE TABLA DE POSICIONES *** -->
+        <h2 class="group-title" style="margin-bottom: 20px;">Tabla de Posiciones: {{ current_fase }}</h2>
+
+        {% if tabla_posiciones %}
+        <div class="table-container">
+            <table class="positions-table">
+                <thead>
+                <tr>
+                    <th>Pos</th>
+                    <th class="team-col">Equipo</th>
+                    <th>PJ</th>
+                    <th>PG</th>
+                    <th>PE</th>
+                    <th>PP</th>
+                    <th>GF</th>
+                    <th>GC</th>
+                    <th>DG</th>
+                    <th class="pts-col">Pts</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for equipo in tabla_posiciones %}
+                <tr class="{% if equipo.Pos|divisibleby:2 %}striped{% endif %}">
+                    <td>{{ equipo.Pos }}</td>
+                    <td class="team-col team-name-cell">
+                        {% comment %} Aquí podríamos incluir el avatar si tuviéramos un componente simple {% endcomment %}
+                        <span class="team-name">{{ equipo.nombre }}</span>
+                    </td>
+                    <td>{{ equipo.PJ }}</td>
+                    <td>{{ equipo.PG }}</td>
+                    <td>{{ equipo.PE }}</td>
+                    <td>{{ equipo.PP }}</td>
+                    <td>{{ equipo.GF }}</td>
+                    <td>{{ equipo.GC }}</td>
+                    <td>{{ equipo.DG }}</td>
+                    <td class="pts-col"><strong>{{ equipo.Pts }}</strong></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">{% if mensaje_vacio %}{{ mensaje_vacio }}{% else %}No hay suficientes partidos finalizados en esta fase para generar la tabla.{% endif %}</p>
+        {% endif %}
+
+        {% elif view_name == 'estadisticas' %}
+        <!-- *** PESTAÑA DE ESTADÍSTICAS *** -->
+        <h2 class="group-title" style="margin-bottom: 20px;">Estadísticas: {{ current_fase }}</h2>
+
+        {% if mensaje_vacio %}
+        <p class="empty-state">{{ mensaje_vacio }}</p>
+        {% else %}
+        {% comment %}
+        Pasamos el nombre de la clave de acceso a las estadísticas.
+        {% endcomment %}
+
+        {% with stats_agrupadas.goleadores as categoria %}
+        {% if categoria.top %}
+        {% include 'components/stat_block.html' with title="Máximos Goleadores" unit="Goles" top_stats=categoria.top all_stats=categoria.all stat_type="Goles" %}
+        {% endif %}
+        {% endwith %}
+
+        {% with stats_agrupadas.asistencias as categoria %}
+        {% if categoria.top %}
+        {% include 'components/stat_block.html' with title="Máximas Asistencias" unit="Asistencias" top_stats=categoria.top all_stats=categoria.all stat_type="Asistencias" %}
+        {% endif %}
+        {% endwith %}
+
+        {% with stats_agrupadas.amarillas as categoria %}
+        {% if categoria.top %}
+        {% include 'components/stat_block.html' with title="Tarjetas Amarillas" unit="Tarjetas" top_stats=categoria.top all_stats=categoria.all stat_type="Amarillas" %}
+        {% endif %}
+        {% endwith %}
+
+        {% with stats_agrupadas.rojas as categoria %}
+        {% if categoria.top %}
+        {% include 'components/stat_block.html' with title="Tarjetas Rojas" unit="Tarjetas" top_stats=categoria.top all_stats=categoria.all stat_type="Rojas" %}
+        {% endif %}
+        {% endwith %}
+        {% endif %}
+
+        {% endif %}
+    </main>
+
+</div>
+
+<!-- Footer y Nav (simulando el componente BottomNavImages) -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<!-- Separador para asegurar que el contenido no quede bajo el nav inferior -->
+<div style="height: 72px;"></div>
+
+
+{% comment %}
+Componente auxiliar para el avatar (se puede poner en un subdirectorio components/)
+{% endcomment %}
+<template id="team-avatar-template">
+    <div style="display: none;">
+        <div class="team-avatar team-avatar--fallback"></div>
+    </div>
+</template>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selector = document.getElementById('fase-select');
+        const torneoSlug = '{{ torneo_slug }}';
+        const currentView = '{{ view_name }}'; // 'partidos', 'tabla' o 'estadisticas'
+
+        if (selector) {
+            selector.addEventListener('change', function() {
+                const selectedFase = selector.value;
+
+                let baseRoute = `/torneoDeportivo/${torneoSlug}/`;
+                if (currentView === 'tabla') {
+                    baseRoute = `/torneoDeportivo/${torneoSlug}/tabla/`;
+                } else if (currentView === 'estadisticas') {
+                    baseRoute = `/torneoDeportivo/${torneoSlug}/estadisticas/`;
+                }
+
+                window.location.href = baseRoute + '?fase=' + encodeURIComponent(selectedFase);
+            });
+        }
+
+        // Lógica para mostrar/ocultar el modal de "Ver todos"
+        document.querySelectorAll('.view-all-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                const category = this.dataset.category;
+                const title = this.dataset.title;
+                showAllStats(category, title);
+            });
+        });
+
+        // Simulación de una función modal, ya que no podemos crear modales complejos aquí
+        function showAllStats(category, title) {
+            // Aquí se usaría un componente modal real, por ahora solo mostramos una alerta
+            alert(`Función "Ver todos" para "${title}" (Categoría: ${category}) activada. Aquí se mostraría la lista completa.`);
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Universitario - Psicología</title>
+    <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <img src="{% static 'psicologia/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+    <img src="{% static 'psicologia/img/psyhero.png' %}" alt="Banner Psicología" class="hero-img">
+    <div class="hero-overlay">
+        <h2>Acompañamiento Psicológico</h2>
+    </div>
+</section>
+
+<!-- Lista de cupos -->
+<main class="main-container">
+    <h2 class="section-title">Agendar cita</h2>
+
+    {% if cupos_citas %}
+    <div class="cards-list">
+        {% for cupo in cupos_citas %}
+        <div class="card">
+            <div class="card-body">
+                <div class="card-text">
+                    <p><strong>Día:</strong> {{ cupo.dia }}</p>
+                    <p><strong>Horario:</strong> {{ cupo.horario }}</p>
+                    <p><strong>Psicólogo:</strong> {{ cupo.psicologo.nombre }}</p>
+                </div>
+                {% if cupo.psicologo.imagen_url %}
+                <img class="avatar" src="{% static cupo.psicologo.imagen_url %}" alt="{{ cupo.psicologo.nombre }}">
+                {% else %}
+                <div class="avatar-fallback">{{ cupo.psicologo.nombre|slice:":2"|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                {% if cupo.reservado %}
+                <button class="btn btn-secondary" disabled>Reservado</button>
+                {% else %}
+                <form method="post" action="{% url 'psicologia:reservar_cita' cupo.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Reservar</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No hay cupos disponibles en este momento.</p>
+    {% endif %}
+</main>
+
+<!-- Navbar inferior -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

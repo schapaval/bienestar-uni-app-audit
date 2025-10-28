@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneos Deportivos BU</title>
+    <!-- Reutilizamos estilos base -->
+    <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+
+    <!-- NUEVO ENLACE A ESTILOS ESPECÍFICOS DEL HUB -->
+    <!-- Por favor, ajusta la ruta si es necesario (e.g., 'torneoDeportivo/css/torneos_hub.css') -->
+    <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneos_hub.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+<body>
+
+<header class="header">
+    <!-- Asegúrate de que esta ruta estática sea correcta -->
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container tournaments-hub">
+
+    <h2 class="section-title tournaments">Explora nuestros Torneos Deportivos</h2>
+    <p class="section-subtitle">Sigue la emoción de las competencias interfacultades y apoya a tu equipo.</p>
+
+    {% if torneos %}
+    <div class="tournaments-grid">
+
+        {% for torneo in torneos %}
+        <!-- Enlace que lleva a la vista principal del torneo (partidos) -->
+        <a href="{% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo.slug %}" class="tournament-card status-{{ torneo.estado_automatico }}">
+            <div class="card-header">
+                <h3>{{ torneo.nombre }}</h3>
+                <span class="estado-badge estado-{{ torneo.estado_automatico }}">
+                    {{ torneo.get_estado_display_automatico }}
+                </span>
+            </div>
+            <div class="card-body">
+
+                <!-- Información de Fechas -->
+                <div class="date-info">
+                    {% if torneo.fecha_inicio_inscripcion and torneo.fecha_fin_inscripcion %}
+                    <div class="card-info">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <div class="date-details">
+                            <span class="date-label">Inscripciones:</span>
+                            <span class="date-range">
+                                {{ torneo.fecha_inicio_inscripcion|date:"d/m" }} - {{ torneo.fecha_fin_inscripcion|date:"d/m/Y" }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if torneo.fecha_inicio_torneo and torneo.fecha_fin_torneo %}
+                    <div class="card-info">
+                        <i class="fa-solid fa-trophy"></i>
+                        <div class="date-details">
+                            <span class="date-label">Torneo:</span>
+                            <span class="date-range">
+                                {{ torneo.fecha_inicio_torneo|date:"d/m" }} - {{ torneo.fecha_fin_torneo|date:"d/m/Y" }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Información del Estado Actual -->
+                <div class="torneo-info">
+                    <div class="card-info">
+                        <i class="fa-solid fa-flag"></i>
+                        <span>Etapa: <b>{{ torneo.etapa_actual }}</b></span>
+                    </div>
+
+                    <!-- Indicadores de Estado -->
+                    <div class="status-indicators">
+                        {% if torneo.estado_automatico == 'inscripciones_abiertas' %}
+                        <div class="indicator active">
+                            <i class="fa-solid fa-clock"></i>
+                            <span>Inscripciones abiertas</span>
+                        </div>
+                        {% elif torneo.estado_automatico == 'en_progreso' %}
+                        <div class="indicator active">
+                            <i class="fa-solid fa-play-circle"></i>
+                            <span>En curso</span>
+                        </div>
+                        {% elif torneo.estado_automatico == 'finalizado' %}
+                        <div class="indicator completed">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Finalizado</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Acción principal -->
+                <div class="card-action">
+                    <span class="card-button">
+                        {% if torneo.estado_automatico == 'inscripciones_abiertas' %}
+                            Ver Detalles
+                        {% elif torneo.estado_automatico == 'en_progreso' %}
+                            Seguir Torneo
+                        {% elif torneo.estado_automatico == 'finalizado' %}
+                            Ver Resultados
+                        {% else %}
+                            Ver Torneo
+                        {% endif %}
+                    </span>
+
+                    {% if torneo.esta_inscripciones_abiertas %}
+                    <span class="inscripcion-badge">
+                        <i class="fa-solid fa-user-plus"></i>
+                        Inscríbete
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+
+    </div>
+    {% else %}
+    <div class="no-tournaments">
+        <i class="fa-solid fa-magnifying-glass-chart" style="font-size: 3em; margin-bottom: 15px; color: var(--color-primary);"></i>
+        <p>¡No hay torneos activos o programados en este momento!</p>
+        <p>Vuelve pronto o consulta la sección de deportes para otras actividades.</p>
+
+        {% if user.is_authenticated and user.es_colaborador %}
+        <a href="{% url 'torneoDeportivo:torneo_manager_view' %}" class="card-button" style="margin-top: 15px; display: inline-block;">
+            <i class="fa-solid fa-plus"></i> Crear Primer Torneo
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</main>
+
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

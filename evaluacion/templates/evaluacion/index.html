@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Universitario - Evaluación</title>
+    <link rel="stylesheet" href="{% static 'evaluacion/css/styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Font Awesome para las estrellas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container">
+    <div class="card card-form">
+        <h2 class="section-title">Tu Opinión es Importante</h2>
+        <p class="section-subtitle">Ayúdanos a mejorar los servicios de Bienestar Universitario.</p>
+
+        <!-- Mensajes (éxito o error) -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="message {% if message.tags %}message-{{ message.tags }}{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" class="evaluation-form">
+            {% csrf_token %}
+
+            <!-- Campo Servicio (Select) -->
+            <div class="form-group">
+                {{ form.servicio.label_tag }}
+                {{ form.servicio }}
+                {% if form.servicio.errors %}<div class="form-error">{{ form.servicio.errors }}</div>{% endif %}
+            </div>
+
+            <!-- Campo Calificación (Estrellas - Radio Buttons) -->
+            <div class="form-group rating-group">
+                {{ form.calificacion.label_tag }}
+                <div class="rating-widget">
+                    {% for radio in form.calificacion %}
+                    <label for="{{ radio.id_for_label }}" class="rating-label" data-value="{{ radio.choice_value }}">
+                        <!-- Usaremos un ícono de estrella y el input oculto -->
+                        <input type="radio" name="{{ radio.name }}" value="{{ radio.choice_value }}" id="{{ radio.id_for_label }}" {% if radio.is_checked %}checked{% endif %}>
+                        <i class="fa-solid fa-star star-icon"></i>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.calificacion.errors %}<div class="form-error">{{ form.calificacion.errors }}</div>{% endif %}
+            </div>
+
+            <!-- Campo Comentario (Textarea) -->
+            <div class="form-group">
+                {{ form.comentario.label_tag }}
+                {{ form.comentario }}
+                {% if form.comentario.errors %}<div class="form-error">{{ form.comentario.errors }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enviar Evaluación</button>
+        </form>
+    </div>
+
+    <!-- Sección de Evaluaciones Recientes (Opcional, para dar feedback visual) -->
+    <div class="recent-evaluations">
+        <h3>Últimas Evaluaciones</h3>
+        {% if evaluaciones_recientes %}
+        <div class="evaluation-list">
+            {% for eval in evaluaciones_recientes %}
+            <div class="evaluation-item">
+                <p class="eval-user">Por: {{ eval.usuario.username }}</p>
+                <span class="eval-service">{{ eval.get_servicio_display }}</span>
+                <span class="eval-rating rating-{{ eval.calificacion }}">
+                        {% for i in "12345"|make_list %}
+                            {% if i|safe <= eval.calificacion|stringformat:"i" %}
+                                <i class="fa-solid fa-star"></i>
+                            {% else %}
+                                <i class="fa-regular fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                {% if eval.comentario %}
+                <p class="eval-comment">"{{ eval.comentario }}"</p>
+                {% endif %}
+                <span class="eval-date">{{ eval.fecha_creacion|date:"d M y H:i" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Aún no hay evaluaciones registradas.</p>
+        {% endif %}
+    </div>
+
+</main>
+
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!-- asistencia/templates/asistencia/detalle_actividad.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Detalle de {{ actividad_nombre }} - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+  .detalle-container {
+    max-width: 1200px;
+    margin: 20px auto 80px auto;
+    padding: 0 15px;
+  }
+
+  .detalle-header {
+    margin-bottom: 30px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    text-align: center;
+    border-bottom: 4px solid #5454e9;
+  }
+
+  .stat-card.presente { border-bottom-color: #4cb979; }
+  .stat-card.ausente { border-bottom-color: #e9683b; }
+  .stat-card.justificado { border-bottom-color: #865cf0; }
+  .stat-card.tardanza { border-bottom-color: #e4eb60; }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .stat-card .stat-number { color: #5454e9; }
+  .stat-card.presente .stat-number { color: #4cb979; }
+  .stat-card.ausente .stat-number { color: #e9683b; }
+  .stat-card.justificado .stat-number { color: #865cf0; }
+  .stat-card.tardanza .stat-number { color: #e4eb60; }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: #88898c;
+    margin: 5px 0 0 0;
+  }
+
+  .section {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    padding: 25px;
+    margin-bottom: 25px;
+  }
+
+  .section-title {
+    color: #5454e9;
+    margin-top: 0;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+  }
+
+  .registros-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .registros-table th {
+    background: #f8fafc;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #5454e9;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .registros-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .registros-table tr:hover {
+    background: #f8fafc;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-primary {
+    background: #5454e9;
+    color: white;
+  }
+
+  .btn-secondary {
+    background: #cecfd4;
+    color: #333;
+  }
+
+  .btn-success {
+    background: #4cb979;
+    color: white;
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .status-presente { background: rgba(76, 185, 121, 0.15); color: #4cb979; }
+  .status-ausente { background: rgba(233, 104, 59, 0.15); color: #e9683b; }
+  .status-justificado { background: rgba(134, 92, 240, 0.15); color: #865cf0; }
+  .status-tardanza { background: rgba(228, 235, 96, 0.15); color: #a0a02d; }
+
+  .badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .badge-deporte { background: rgba(84, 84, 233, 0.1); color: #5454e9; }
+  .badge-psu { background: rgba(233, 104, 59, 0.1); color: #e9683b; }
+  .badge-cad { background: rgba(134, 92, 240, 0.1); color: #865cf0; }
+
+  @media (max-width: 768px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .registros-table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+</style>
+
+<div class="detalle-container">
+
+  <!-- Header -->
+  <div class="detalle-header">
+    <a href="{% url 'asistencia:reportes_actividades' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 15px;">
+      <i class="fa-solid fa-arrow-left"></i>
+      Volver a Reportes
+    </a>
+    <h2 style="color: #5454e9; margin: 0 0 10px 0;">
+      <i class="fa-solid fa-chart-bar"></i>
+      {{ actividad_nombre }}
+    </h2>
+    <p style="color: #88898c; margin: 0;">
+      <span class="badge badge-{{ actividad_tipo }}">{{ actividad_tipo|upper }}</span>
+      ID: {{ actividad_id }} | Total de registros: {{ total_registros }}
+    </p>
+  </div>
+
+  <!-- Estadísticas Principales -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3 class="stat-number">{{ total_registros }}</h3>
+      <p class="stat-label">Total Registros</p>
+    </div>
+    <div class="stat-card presente">
+      <h3 class="stat-number">{{ presentes }}</h3>
+      <p class="stat-label">Presentes</p>
+    </div>
+    <div class="stat-card ausente">
+      <h3 class="stat-number">{{ ausentes }}</h3>
+      <p class="stat-label">Ausentes</p>
+    </div>
+    <div class="stat-card justificado">
+      <h3 class="stat-number">{{ justificados }}</h3>
+      <p class="stat-label">Justificados</p>
+    </div>
+    <div class="stat-card tardanza">
+      <h3 class="stat-number">{{ tardanzas }}</h3>
+      <p class="stat-label">Tardanzas</p>
+    </div>
+    <div class="stat-card">
+      <h3 class="stat-number">{{ porcentaje_asistencia }}%</h3>
+      <p class="stat-label">Asistencia</p>
+    </div>
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="action-buttons">
+    <a href="{% url 'asistencia:exportar_reporte_actividad' actividad_tipo actividad_id %}" class="btn btn-success">
+      <i class="fa-solid fa-download"></i>
+      Exportar CSV
+    </a>
+    <a href="{% url 'asistencia:tomar_manual' %}" class="btn btn-primary">
+      <i class="fa-solid fa-user-plus"></i>
+      Registrar Asistencia
+    </a>
+  </div>
+
+  <!-- Registros por Fecha -->
+  <div class="section">
+    <h3 class="section-title">
+      <i class="fa-solid fa-calendar"></i>
+      Registros por Fecha
+    </h3>
+    {% if registros_por_fecha %}
+    <div style="overflow-x: auto;">
+      <table class="registros-table">
+        <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th>Presentes</th>
+          <th>Ausentes</th>
+          <th>Justificados</th>
+          <th>Tardanzas</th>
+          <th>% Asistencia</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for registro in registros_por_fecha %}
+        <tr>
+          <td>{{ registro.fecha|date:"d/m/Y" }}</td>
+          <td>{{ registro.total }}</td>
+          <td style="color: #4cb979;">{{ registro.presentes }}</td>
+          <td style="color: #e9683b;">{{ registro.ausentes }}</td>
+          <td style="color: #865cf0;">{{ registro.justificados }}</td>
+          <td style="color: #e4eb60;">{{ registro.tardanzas }}</td>
+          <td>
+            {% widthratio registro.presentes registro.total 100 as porcentaje %}
+            <span style="font-weight: 600; color: #4cb979;">{{ porcentaje|floatformat:1 }}%</span>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: #88898c; text-align: center; padding: 20px;">No hay registros por fecha</p>
+    {% endif %}
+  </div>
+
+  <!-- Top Estudiantes -->
+  <div class="section">
+    <h3 class="section-title">
+      <i class="fa-solid fa-users"></i>
+      Estudiantes Más Activos
+    </h3>
+    {% if top_estudiantes %}
+    <div style="overflow-x: auto;">
+      <table class="registros-table">
+        <thead>
+        <tr>
+          <th>Estudiante</th>
+          <th>Total Registros</th>
+          <th>Presentes</th>
+          <th>Ausentes</th>
+          <th>% Asistencia</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for estudiante in top_estudiantes %}
+        <tr>
+          <td>
+            <strong>{{ estudiante.estudiante__first_name }} {{ estudiante.estudiante__last_name }}</strong>
+            <div style="font-size: 0.8rem; color: #88898c;">@{{ estudiante.estudiante__username }}</div>
+          </td>
+          <td>{{ estudiante.total }}</td>
+          <td style="color: #4cb979;">{{ estudiante.presentes }}</td>
+          <td style="color: #e9683b;">{{ estudiante.ausentes }}</td>
+          <td>
+            {% widthratio estudiante.presentes estudiante.total 100 as porcentaje %}
+            <span style="font-weight: 600; color: #4cb979;">{{ porcentaje|floatformat:1 }}%</span>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: #88898c; text-align: center; padding: 20px;">No hay datos de estudiantes</p>
+    {% endif %}
+  </div>
+
+  <!-- Todos los Registros -->
+  <div class="section">
+    <h3 class="section-title">
+      <i class="fa-solid fa-list"></i>
+      Todos los Registros ({{ registros.count }})
+    </h3>
+    {% if registros %}
+    <div style="overflow-x: auto;">
+      <table class="registros-table">
+        <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>Estado</th>
+          <th>Hora</th>
+          <th>Observaciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for registro in registros %}
+        <tr>
+          <td>{{ registro.fecha|date:"d/m/Y" }}</td>
+          <td>
+            <strong>{{ registro.estudiante.get_full_name|default:registro.estudiante.username }}</strong>
+            <div style="font-size: 0.8rem; color: #88898c;">@{{ registro.estudiante.username }}</div>
+          </td>
+          <td>
+                            <span class="status-badge status-{{ registro.estado }}">
+                                {{ registro.get_estado_display }}
+                            </span>
+          </td>
+          <td>{{ registro.hora_registro|time }}</td>
+          <td>{{ registro.observaciones|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: #88898c; text-align: center; padding: 20px;">No hay registros para esta actividad</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

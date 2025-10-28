@@ -1,0 +1,112 @@
+<!-- calendario/templates/calendario/eliminar_evento.html -->
+{% extends 'calendario/base_calendario.html' %}
+
+{% block content %}
+<div class="delete-container">
+  <div class="delete-card">
+    <div class="delete-header">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h2>Confirmar Eliminación</h2>
+    </div>
+
+    <div class="delete-body">
+      <p>¿Estás seguro de que deseas eliminar el evento <strong>"{{ object.titulo }}"</strong>?</p>
+      <p class="warning-text">Esta acción no se puede deshacer.</p>
+
+      <div class="event-preview">
+        <h4>Detalles del Evento:</h4>
+        <p><strong>Fecha:</strong> {{ object.fecha_inicio|date:"d M Y" }}</p>
+        {% if object.hora_inicio %}
+        <p><strong>Hora:</strong> {{ object.hora_inicio }} - {{ object.hora_fin }}</p>
+        {% endif %}
+        <p><strong>Tipo:</strong> {{ object.get_tipo_display }}</p>
+        <p><strong>Prioridad:</strong> {{ object.get_prioridad_display }}</p>
+      </div>
+    </div>
+
+    <div class="delete-actions">
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+          <i class="fas fa-trash"></i> Sí, Eliminar Evento
+        </button>
+        <a href="{% url 'calendario:calendario_principal' %}" class="btn btn-secondary">
+          <i class="fas fa-times"></i> Cancelar
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .delete-container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .delete-card {
+    background: var(--bg-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+  }
+
+  .delete-header {
+    background: #dc3545;
+    color: white;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .delete-header i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  .delete-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .delete-body {
+    padding: 30px;
+  }
+
+  .warning-text {
+    color: #dc3545;
+    font-weight: 600;
+  }
+
+  .event-preview {
+    background: var(--hover-color);
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+  }
+
+  .event-preview h4 {
+    margin: 0 0 10px 0;
+    color: var(--text-color);
+  }
+
+  .delete-actions {
+    padding: 20px;
+    background: var(--hover-color);
+    text-align: center;
+  }
+
+  .delete-actions form {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .delete-actions form {
+      flex-direction: column;
+    }
+  }
+</style>
+{% endblock %}

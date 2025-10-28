@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Universitario - Login</title>
+
+    <!-- Fuente Plus Jakarta Sans, usada en otras apps -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'logIn/style.css' %}">
+</head>
+<body>
+
+<div class="login-page">
+
+    <!-- Panel Izquierdo: Formulario de Login -->
+    <div class="login-panel">
+
+        <div class="logo-container">
+            <!-- Usando el logo de ICESI que ya existe en los assets -->
+            <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+        </div>
+
+        <div class="form-content">
+            <h1 class="title">Bienvenido/a</h1>
+            <p class="subtitle">Ingresa tus credenciales para acceder a Bienestar Universitario.</p>
+
+            <form method="post" class="login-form">
+                {% csrf_token %}
+
+                <!-- Mostrar mensajes de error y éxito -->
+                {% if messages %}
+                {% for message in messages %}
+                <div class="message {% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Si hay errores del formulario -->
+                {% if form.errors and not messages %}
+                <div class="message error-message">
+                    Por favor, verifica tus credenciales.
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Usuario</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <span class="field-error">{{ form.username.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}">Contraseña</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <span class="field-error">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember"> Recordarme
+                    </label>
+                    <a href="#" class="forgot-password">Olvidé mi contraseña</a>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Acceder</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panel Derecho: Decoración/Imagen (Visible solo en desktop) -->
+    <div class="image-panel">
+        <div class="image-overlay">
+        </div>
+        <!-- Usaremos una imagen de placeholder, deberías reemplazarla por una de ICESI -->
+        <img src="{% static 'img/bannerInterac1.png' %}" alt="Campus Icesi" class="background-image">
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+{% load static %}
+{% load i18n %}
+{% comment %}
+Template principal del HUB de Perfil, diseñado para ser la vista central del usuario.
+Muestra información personal destacada y enlaces de navegación a las secciones.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil - {{ usuario.username }}</title>
+  <!-- Reutilizamos estilos de Psicología para el diseño base -->
+  <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'perfil/css/perfil_main.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Iconos Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container perfil-hub">
+
+  <!-- Tarjeta de Información Básica - Estilo Principal del Perfil -->
+  <div class="card user-profile-card">
+    <div class="profile-header">
+      <div class="user-avatar-fallback large-avatar">{{ usuario.username|slice:":2"|upper }}</div>
+      <div class="user-details">
+        <p class="user-welcome">Hola,</p>
+        <p class="user-name">{{ usuario.get_full_name|default:usuario.username }}</p>
+        <span class="user-role">{{ es_gestor|yesno:"Gestor/Profesor,Estudiante/Usuario" }}</span>
+      </div>
+
+      <a href="{% url 'logIn:logout' %}" class="btn btn-danger btn-logout hidden-sm">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+      </a>
+    </div>
+
+    {% if not es_gestor and perfil_estudiante %}
+    <!-- Detalles Específicos del Estudiante -->
+    <div class="profile-extra-details">
+      <h3 class="details-title">Datos Académicos</h3>
+      <p><i class="fa-solid fa-graduation-cap"></i> **Carrera:** {{ perfil_estudiante.career }}</p>
+      <p><i class="fa-solid fa-layer-group"></i> **Semestre:** {{ perfil_estudiante.semester }}</p>
+      <p><i class="fa-solid fa-envelope"></i> **Email:** {{ usuario.email }}</p>
+    </div>
+    {% elif es_gestor %}
+    <!-- Detalles Específicos del Gestor -->
+    <div class="profile-extra-details">
+      <h3 class="details-title">Contacto</h3>
+      <p><i class="fa-solid fa-user-tie"></i> **Rol:** Gestor de Bienestar</p>
+      <p><i class="fa-solid fa-envelope"></i> **Email:** {{ usuario.email }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Botón de Cerrar Sesión para Móviles -->
+    <a href="{% url 'logIn:logout' %}" class="btn btn-danger btn-logout visible-sm">
+      <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+    </a>
+  </div>
+
+  <!-- Menú de Navegación Principal (Opciones del Hub) -->
+  <h3 class="content-title">Centro de Acciones Rápidas</h3>
+  <div class="navigation-grid">
+
+    {% if es_gestor %}
+    <!-- Enlace 1: Gestión de Actividades (CRUD) - Gestores -->
+    <a href="{% url 'gestion:lista_actividades' %}" class="nav-tile primary-tile">
+      <i class="fa-solid fa-square-plus"></i>
+      <h4>Crear & Gestionar</h4>
+      <p>Listado y edición de actividades.</p>
+    </a>
+    <!-- Enlace 2: Listado de Actividades Creadas - Gestores -->
+    <a href="{% url 'perfil_bu:dashboard_actividades' %}" class="nav-tile secondary-tile">
+      <i class="fa-solid fa-calendar-check"></i>
+      <h4>Ver mis Creaciones</h4>
+      <p>Actividades que has publicado.</p>
+    </a>
+
+    <!-- Actividades Populares -->
+    <a href="{% url 'analitica:dashboard_popularidad' %}" class="nav-tile secondary-tile">
+      <i class="fa-solid fa-chart-line"></i>
+      <h4>Análisis de Popularidad</h4>
+      <p>Descubre las actividades más populares entre los estudiantes.</p>
+    </a>
+    <!-- Actividades Populares -->
+
+    {% else %}
+    <!-- Enlace 1: Dashboard de Mis Actividades/Inscripciones - Estudiantes -->
+    <a href="{% url 'perfil_bu:dashboard_actividades' %}" class="nav-tile primary-tile">
+      <i class="fa-solid fa-calendar-check"></i>
+      <h4>Mis Inscripciones</h4>
+      <p>Estado y detalle de tus actividades.</p>
+    </a>
+    <!-- Enlace 2: Inscribirse a más - Estudiantes -->
+    <a class="nav-tile secondary-tile" href="{% url 'busqueda:inicio' %}">
+      <i class="fa-solid fa-calendar-plus"></i>
+      <h4>Inscribirme a más</h4>
+      <p>Explorar la oferta de Bienestar.</p>
+    </a>
+    {% endif %}
+
+    <!-- Enlace 3: Evaluación/Opiniones (Ambos roles) -->
+    <a href="{% url 'evaluacion:evaluar' %}" class="nav-tile secondary-tile">
+      <i class="fa-solid fa-star"></i>
+      <h4>Evaluar Servicio</h4>
+      <p>Dejar tu opinión.</p>
+    </a>
+
+    <!-- Enlace 4: Volver al menú principal de la App (Ambos roles) -->
+    <a href="{% url 'main_menu' %}" class="nav-tile tertiary-tile">
+      <i class="fa-solid fa-house"></i>
+      <h4>Menú Principal</h4>
+      <p>Inicio de la aplicación.</p>
+    </a>
+
+  </div>
+
+</main>
+
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

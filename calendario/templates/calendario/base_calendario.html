@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Calendario - Bienestar Universitario ICESI{% endblock %}</title>
+
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+
+    <!-- Estilos base -->
+    <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'calendario/css/calendario_styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<!-- Navbar inferior -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<!-- FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.js"></script>
+
+<!-- Scripts base -->
+<script src="{% static 'calendario/js/calendario.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!-- asistencia/templates/asistencia/exito_qr.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Asistencia Registrada - ICESI{% endblock %}
+
+{% block content %}
+<style>
+    .success-container {
+        max-width: 500px;
+        margin: 50px auto;
+        text-align: center;
+        padding: 0 15px;
+    }
+
+    .success-card {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        border-bottom: 5px solid #4cb979;
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        color: #4cb979;
+        margin-bottom: 20px;
+    }
+
+    .registro-info {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+        margin: 25px 0;
+        text-align: left;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .info-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #5454e9;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: #5454e9;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #cecfd4;
+        color: #333;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-presente {
+        background: rgba(76, 185, 121, 0.15);
+        color: #4cb979;
+    }
+</style>
+
+<div class="success-container">
+
+    <div class="success-card">
+        <div class="success-icon">
+            <i class="fa-solid fa-check-circle"></i>
+        </div>
+
+        <h2 style="color: #4cb979; margin-bottom: 10px;">¡Asistencia Registrada!</h2>
+        <p style="color: #88898c; margin-bottom: 30px;">Tu asistencia ha sido registrada exitosamente en el sistema</p>
+
+        <!-- Información del registro -->
+        <div class="registro-info">
+            <div class="info-item">
+                <span class="info-label">Estudiante:</span>
+                <span>{{ registro.estudiante.get_full_name|default:registro.estudiante.username }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Actividad:</span>
+                <span>{{ registro.actividad_nombre }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Tipo:</span>
+                <span style="text-transform: capitalize;">{{ registro.actividad_tipo }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Estado:</span>
+                <span class="status-badge status-presente">{{ registro.get_estado_display }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Fecha:</span>
+                <span>{{ registro.fecha|date:"d/m/Y" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Hora:</span>
+                <span>{{ registro.hora_registro|time }}</span>
+            </div>
+        </div>
+
+        <p style="color: #666; font-size: 0.9rem;">
+            <i class="fa-solid fa-shield-alt"></i>
+            Esta información ha sido guardada en el sistema de Bienestar Universitario
+        </p>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{% url 'perfil_bu:main' %}" class="btn btn-primary">
+            <i class="fa-solid fa-user"></i>
+            Mi Perfil
+        </a>
+        <a href="{% url 'perfil_bu:dashboard_actividades' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-calendar-check"></i>
+            Mis Actividades
+        </a>
+    </div>
+
+</div>
+
+<script>
+    // Redirigir automáticamente después de 5 segundos
+    setTimeout(function() {
+        window.location.href = "{% url 'perfil_bu:main' %}";
+    }, 5000);
+</script>
+{% endblock %}

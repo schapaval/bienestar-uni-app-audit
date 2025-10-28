@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Publicar actividad CADI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Barra superior -->
+  <header>
+    <div class="topbar">
+      <div class="brand"><a href="./actividades.html">Bienestar Universitario</a></div>
+      <nav class="nav">
+        <a href="./actividades.html">Actividades</a>
+        <a class="primary" href="./publicar.html">Publicar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <h1>Publicar actividad CADI</h1>
+    <p class="lead">Completa los campos para que la actividad quede disponible para los estudiantes.</p>
+
+    <!-- Tarjeta del formulario -->
+    <section class="card">
+      <!-- De momento, sin backend: accionamos a la página de lista para simular "guardar" -->
+      <form action="./actividades.html" method="get" class="stack" aria-describedby="ayuda-form">
+        <div id="ayuda-form" class="help">
+          * Todos los campos marcados como <strong>obligatorios</strong> deben completarse.
+        </div>
+
+        <div class="form-grid">
+          <div class="col-2">
+            <label for="titulo">Título *</label>
+            <input id="titulo" name="titulo" type="text" placeholder="Ej. Batalla de Bandas" required maxlength="120" autocomplete="off">
+          </div>
+
+          <div class="col-2">
+            <label for="descripcion">Descripción *</label>
+            <textarea id="descripcion" name="descripcion" placeholder="Breve descripción del evento" required maxlength="400"></textarea>
+            <div class="help">Máximo recomendado: 300–400 caracteres.</div>
+          </div>
+
+          <div>
+            <label for="categoria">Categoría *</label>
+            <select id="categoria" name="categoria" required>
+              <option value="" selected disabled>Selecciona una opción</option>
+              <option value="arte">Arte</option>
+              <option value="deporte">Deporte</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="lugar">Lugar *</label>
+            <input id="lugar" name="lugar" type="text" placeholder="Ej. Coliseo 1" required maxlength="120" autocomplete="off">
+          </div>
+
+          <div>
+            <label for="fecha">Fecha *</label>
+            <input id="fecha" name="fecha" type="date" required>
+          </div>
+
+          <div>
+            <label for="hora">Hora *</label>
+            <input id="hora" name="hora" type="time" step="300" required>
+          </div>
+
+          <div class="col-2">
+            <label for="publicada">Visibilidad</label>
+            <select id="publicada" name="publicada">
+              <option value="si" selected>Publicada (visible a estudiantes)</option>
+              <option value="no">Borrador (no visible)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="button primary" type="submit">Publicar actividad</button>
+          <a class="button" href="./actividades.html">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

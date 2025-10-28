@@ -1,0 +1,172 @@
+<!-- calendario/templates/calendario/calendario_principal.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario - Bienestar Universitario ICESI</title>
+
+  <!-- FullCalendar CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+
+  <!-- Estilos base -->
+  <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'calendario/css/calendario_styles.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container calendario-container">
+  <!-- Barra de navegación del calendario -->
+  <nav class="calendario-nav">
+    <div class="nav-left">
+      <h1 class="page-title">
+        <i class="fas fa-calendar-alt" style="color: #5454e9;"></i>
+        Mi Calendario
+      </h1>
+
+      <!-- Selector de vista -->
+      <div class="view-selector">
+        <a href="{% url 'calendario:calendario_vista' 'mes' %}"
+           class="view-btn {% if vista_actual == 'mes' %}active{% endif %}">
+          <i class="fas fa-calendar"></i> Mes
+        </a>
+        <a href="{% url 'calendario:calendario_vista' 'semana' %}"
+           class="view-btn {% if vista_actual == 'semana' %}active{% endif %}">
+          <i class="fas fa-calendar-week"></i> Semana
+        </a>
+        <a href="{% url 'calendario:calendario_vista' 'dia' %}"
+           class="view-btn {% if vista_actual == 'dia' %}active{% endif %}">
+          <i class="fas fa-calendar-day"></i> Día
+        </a>
+        <a href="{% url 'calendario:calendario_vista' 'agenda' %}"
+           class="view-btn {% if vista_actual == 'agenda' %}active{% endif %}">
+          <i class="fas fa-list"></i> Agenda
+        </a>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <!-- Navegación de fechas -->
+      <div class="date-navigation">
+        <button class="nav-btn" id="prev-date">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <h2 class="current-date" id="current-date-display">
+          {% if vista_actual == 'mes' %}
+          {{ fecha_referencia|date:"F Y" }}
+          {% elif vista_actual == 'semana' %}
+          Semana del {{ fecha_referencia|date:"d M" }}
+          {% else %}
+          {{ fecha_referencia|date:"d F Y" }}
+          {% endif %}
+        </h2>
+
+        <button class="nav-btn" id="next-date">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <button class="nav-btn today-btn" id="today-btn">
+          Hoy
+        </button>
+      </div>
+
+      <!-- Acciones -->
+      <div class="action-buttons">
+        <a href="{% url 'calendario:crear_evento' %}" class="btn btn-primary">
+          <i class="fas fa-plus"></i> Nuevo Evento
+        </a>
+
+        <!-- Filtros rápidos -->
+        <div class="filter-dropdown">
+          <button class="btn btn-secondary" id="filter-toggle">
+            <i class="fas fa-filter"></i> Filtros
+          </button>
+          <div class="filter-menu" id="filter-menu">
+            <div class="filter-section">
+              <h4>Mostrar:</h4>
+              <label class="filter-option">
+                <input type="checkbox" id="filter-deportes" {% if filtros_activos.deportes %}checked{% endif %}>
+                <span class="color-indicator" style="background-color: #5454e9;"></span>
+                Actividades Deportivas
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" id="filter-psicologia" {% if filtros_activos.psicologia %}checked{% endif %}>
+                <span class="color-indicator" style="background-color: #ec4899;"></span>
+                Citas Psicológicas
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" id="filter-psu" {% if filtros_activos.psu %}checked{% endif %}>
+                <span class="color-indicator" style="background-color: #e9683b;"></span>
+                Proyectos Sociales
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" id="filter-cad" {% if filtros_activos.cad %}checked{% endif %}>
+                <span class="color-indicator" style="background-color: #865cf0;"></span>
+                Actividades CAD
+              </label>
+              <label class="filter-option">
+                <input type="checkbox" id="filter-personales" {% if filtros_activos.personales %}checked{% endif %}>
+                <span class="color-indicator" style="background-color: #4cb979;"></span>
+                Eventos Personales
+              </label>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-sm" id="apply-filters">Aplicar</button>
+              <button class="btn btn-sm btn-secondary" id="reset-filters">Restablecer</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="{% url 'calendario:configuracion' %}" class="btn btn-secondary">
+          <i class="fas fa-cog"></i>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenedor del calendario -->
+  <div class="calendar-wrapper">
+    <div id="calendar"></div>
+  </div>
+
+  <!-- Modal para detalles del evento -->
+  <div id="event-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Detalles del Evento</h3>
+        <span class="close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div id="modal-event-details"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-close">Cerrar</button>
+        <div id="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Navbar inferior -->
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<!-- FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.js"></script>
+
+<!-- Script del calendario -->
+<script src="{% static 'calendario/js/calendario.js' %}"></script>
+
+</body>
+</html>

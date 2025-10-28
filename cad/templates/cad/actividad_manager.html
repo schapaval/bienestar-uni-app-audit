@@ -1,0 +1,342 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión CAD - Actividades y Horarios</title>
+  <!-- Fuente Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Íconos Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <!-- Estilos base de la aplicación (asumo que existen) -->
+  <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneo_styles.css' %}">
+  <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneo_manager.css' %}">
+
+  <!-- ESTILOS DEDICADOS A CAD MANAGER (NUEVO) -->
+  <link rel="stylesheet" href="{% static 'cad/css/cad_manager_styles.css' %}">
+
+  <style>
+    /* Mantenemos solo los estilos específicos que definen el layout de utilidades
+       (como la posición de los mensajes), ya que los estilos de campos y contenedores
+       fueron movidos al archivo CSS dedicado.
+    */
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--color-background);
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    /* Estilo para los mensajes (mantener aquí para la funcionalidad JS) */
+    .message-container {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 1000;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .alert {
+      opacity: 0;
+      transform: translateX(100%);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .alert.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .alert i {
+      margin-right: 10px;
+      font-size: 18px;
+    }
+
+    .alert.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert.warning {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ------------------- HEADER SUPERIOR (Barra Negra con Logo) ------------------- -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="message-container">
+  <!-- Los mensajes de éxito/error se insertarán aquí por JS -->
+</div>
+
+<div class="manager-container">
+  <h1 class="page-title">
+    <i class="fas fa-palette"></i> Panel de Gestión CAD
+  </h1>
+
+  {% comment %} Navegación de Pestañas {% endcomment %}
+  <nav class="manager-tabs">
+        <span class="tab is-active" data-target="create-actividad">
+            <i class="fas fa-running"></i> Actividad
+        </span>
+    <span class="tab" data-target="create-horario">
+            <i class="fas fa-calendar-alt"></i> Horario
+        </span>
+  </nav>
+
+  {% comment %} Sección 1: Crear Actividad CAD (ActividadCAD) {% endcomment %}
+  <section id="create-actividad" class="form-section is-active">
+    <h2><i class="fas fa-plus-circle"></i> Nueva Actividad</h2>
+    <form id="form-actividad" class="form-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_actividad">
+
+      <div class="form-field">
+        <label for="id_nombre_actividad">Nombre de la Actividad</label>
+        <input type="text" name="nombre" id="id_nombre_actividad" required>
+      </div>
+
+      <div class="form-field">
+        <label for="id_tipo_actividad">Tipo de Actividad</label>
+        <select name="tipo" id="id_tipo_actividad" required>
+          <option value="">Seleccione el Tipo</option>
+          {% comment %}
+          Se espera que la vista de Django provea 'ACTIVIDAD_TIPO_CHOICES'
+          Ejemplo: [('Artistica', 'Artística'), ('Deportiva', 'Deportiva'), ('Otro', 'Otro / Taller')]
+          {% endcomment %}
+          {% for value, label in ACTIVIDAD_TIPO_CHOICES %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field full-width">
+        <label for="id_descripcion_actividad">Descripción</label>
+        <textarea name="descripcion" id="id_descripcion_actividad" required>Descripción detallada de la actividad...</textarea>
+      </div>
+
+      <div class="form-field full-width">
+        <label for="id_imagen_url">Ruta de Imagen (URL o ruta static)</label>
+        <input type="text" name="imagen_url" id="id_imagen_url" placeholder="Ej: /static/cad/img/baile.jpg" required>
+      </div>
+
+      <button type="submit" class="btn-submit">Crear Actividad CAD</button>
+    </form>
+  </section>
+
+  {% comment %} Sección 2: Crear Horario (HorarioActividadCAD) {% endcomment %}
+  <section id="create-horario" class="form-section">
+    <h2><i class="fas fa-clock"></i> Asignar Horario</h2>
+    <form id="form-horario" class="form-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_horario">
+
+      <div class="form-field full-width">
+        <label for="id_actividad_horario">Actividad Asociada</label>
+        <select name="actividad" id="id_actividad_horario" required>
+          <option value="">Seleccione una Actividad Existente</option>
+          {% comment %}
+          Se espera que la vista de Django provea 'actividades' (ActividadCAD.objects.all())
+          {% endcomment %}
+          {% for actividad in actividades %}
+          <option value="{{ actividad.id }}">{{ actividad.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="id_dia_horario">Día de la semana</label>
+        <select name="dia" id="id_dia_horario" required>
+          <option value="">Seleccione el Día</option>
+          {% comment %}
+          Se espera que la vista de Django provea 'DIA_CHOICES'
+          {% endcomment %}
+          {% for value, label in DIA_CHOICES %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="id_rango_horario">Rango Horario (Ej: 10:00 - 12:00)</label>
+        <input type="text" name="horario" id="id_rango_horario" placeholder="Ej: 10:00 - 12:00" required>
+      </div>
+
+      <div class="form-field">
+        <label for="id_espacio">Espacio / Lugar</label>
+        <input type="text" name="espacio" id="id_espacio" placeholder="Ej: Cancha 3 / Salón de Danza" required>
+      </div>
+
+      <div class="form-field">
+        <label for="id_profesor">Profesor / Instructor</label>
+        <input type="text" name="profesor" id="id_profesor" placeholder="Nombre Completo" required>
+      </div>
+
+      <button type="submit" class="btn-submit">Crear Horario</button>
+    </form>
+  </section>
+
+</div>
+
+<!-- ------------------- FOOTER DE NAVEGACIÓN ------------------- -->
+<footer>
+  {% comment %} Asumo que esta plantilla de inclusión existe {% endcomment %}
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Define la URL de gestión (Asegúrate de que esta URL exista en tus urls.py de Django)
+    const managerUrl = '{% url "cad:cad_manager_view" %}';
+
+    const tabs = document.querySelectorAll('.manager-tabs .tab');
+    const sections = document.querySelectorAll('.form-section');
+    const allForms = document.querySelectorAll('.form-section form');
+    const messageContainer = document.querySelector('.message-container');
+
+    // --- Lógica de Utilidad ---
+
+    /**
+     * Muestra un mensaje de alerta temporal en la esquina superior derecha.
+     */
+    function displayMessage(message, type = 'success') {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert ${type}`;
+
+      let icon = '';
+      if (type === 'success') {
+        icon = '<i class="fas fa-check-circle"></i>';
+      } else if (type === 'error') {
+        icon = '<i class="fas fa-times-circle"></i>';
+      } else if (type === 'warning') {
+        icon = '<i class="fas fa-exclamation-triangle"></i>';
+      }
+      alertDiv.innerHTML = `${icon} <span>${message}</span>`;
+
+      messageContainer.prepend(alertDiv);
+
+      // Mostrar con animación
+      setTimeout(() => alertDiv.classList.add('show'), 10);
+
+      // Ocultar y remover después de 5 segundos
+      setTimeout(() => {
+        alertDiv.classList.remove('show');
+        alertDiv.addEventListener('transitionend', () => alertDiv.remove());
+      }, 5000);
+    }
+
+    /**
+     * Obtiene el valor del token CSRF de las cookies.
+     */
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+
+    // --- 1. Lógica de Pestañas ---
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        // Desactivar todas las pestañas y secciones
+        tabs.forEach(t => t.classList.remove('is-active'));
+        sections.forEach(s => s.classList.remove('is-active'));
+
+        // Activar la pestaña y sección seleccionada
+        this.classList.add('is-active');
+        const targetId = this.getAttribute('data-target');
+        document.getElementById(targetId).classList.add('is-active');
+      });
+    });
+
+
+    // --- 2. Lógica AJAX de Formularios ---
+
+    allForms.forEach(form => {
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const submitButton = this.querySelector('.btn-submit');
+        const originalText = submitButton.textContent;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Procesando...';
+
+        try {
+          const response = await fetch(managerUrl, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrftoken
+            },
+            body: formData
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            displayMessage(result.message, 'success');
+            this.reset(); // Limpiar el formulario
+
+            const action = formData.get('action');
+            // Si se crea una nueva actividad, recargar la página para actualizar el selector de horarios
+            if (action === 'create_actividad') {
+              displayMessage("Recargando página para actualizar el selector de Actividades...", 'warning');
+              setTimeout(() => window.location.reload(), 1000);
+            }
+          } else {
+            // Manejar errores de validación de formulario o servidor
+            const errorText = result.errors ?
+                    Object.values(result.errors).map(err => Array.isArray(err) ? err.join(', ') : err).join('; ') :
+                    result.message;
+            displayMessage(`Error: ${errorText || 'Ocurrió un error inesperado.'}`, 'error');
+          }
+
+        } catch (error) {
+          console.error('Fetch error:', error);
+          displayMessage(`Error de red o servidor: ${error.message}`, 'error');
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = originalText;
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+/* -------------------------------------------------- */
+/* Estilos para cad/actividad_manager.html   */
+/* Basado en la paleta de colores ICESI */
+/* -------------------------------------------------- */
+
+/* ------------------- Variables de Color ICESI ------------------- */
+:root {
+    /* Colores Principales */
+    --color-icesi-azul: #5454e9;
+    --color-icesi-amarillo: #e4eb60;
+    --color-icesi-blanco: #ffffff;
+
+    /* Colores Secundarios/Acentos */
+    --color-icesi-naranja: #e9683b;
+    --color-icesi-morado: #865cf0;
+    --color-icesi-verde: #4cb979;
+
+    /* Colores de Fondo y Texto */
+    --color-icesi-gris-1: #88898c; /* Texto/Bordes suaves */
+    --color-icesi-gris-2: #cecfd4; /* Bordes/Fondo de contraste */
+
+    /* Mapeo a roles de la UI */
+    --color-primary: var(--color-icesi-azul);        /* Azul fuerte para acciones principales */
+    --color-primary-dark: #3a3ad0;                   /* Versión ligeramente más oscura para hover */
+    --color-secondary: var(--color-icesi-amarillo);  /* Amarillo para acentos y líneas */
+    --color-white: var(--color-icesi-blanco);
+    --color-background: #fcfcfd;                     /* Fondo casi blanco para contraste */
+    --color-border: var(--color-icesi-gris-2);       /* Gris claro para bordes */
+    --text-color: #2c2c2e;                           /* Texto muy oscuro */
+    --text-color-light: var(--color-icesi-gris-1);   /* Gris para texto secundario/inactivo */
+}
+
+/* ------------------- HEADER Y TITULO ------------------- */
+
+header {
+    background: #000000; /* Fondo negro */
+    padding: 10px;
+    margin-top: 0;
+    position: relative;
+    display: flex; /* Usamos flexbox para alinear los elementos */
+    align-items: center; /* Alineamos verticalmente al centro */
+    justify-content: flex-start; /* Alineamos el contenido a la izquierda */
+    z-index: 999;
+    width: 100%; /* Aseguramos que el header ocupe todo el ancho */
+}
+
+header .logo {
+    height: 40px;
+    flex-shrink: 0; /* Esto asegura que el logo no se reduzca en tamaño */
+}
+
+/* Asegúrate que el body no tenga márgenes que puedan empujar el contenido */
+body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    margin: 0 0 25px 0;
+    padding-bottom: 10px;
+    /* Usamos el Amarillo Icesi como acento en la línea */
+    border-bottom: 3px solid var(--color-secondary);
+    display: flex;
+    align-items: center;
+}
+
+.page-title i {
+    color: var(--color-secondary); /* Amarillo Icesi para el ícono */
+    margin-right: 10px;
+}
+
+/* ------------------- CONTENEDOR MANAGER ------------------- */
+
+.manager-container {
+    max-width: 960px;
+    margin: 30px auto;
+    padding: 30px;
+    background-color: var(--color-white);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* ------------------- NAVEGACIÓN POR PESTAÑAS (TABS) ------------------- */
+
+.manager-tabs {
+    border-bottom: 2px solid var(--color-border);
+    display: flex;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.manager-tabs .tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-color-light); /* Gris 1 */
+    border-radius: 8px 8px 0 0;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+    user-select: none;
+    margin-right: 10px;
+}
+
+.manager-tabs .tab:hover {
+    background-color: var(--color-background);
+}
+
+.manager-tabs .tab.is-active {
+    color: var(--color-primary); /* Azul Icesi activo */
+    font-weight: 700;
+    border-bottom: 3px solid var(--color-primary);
+    background-color: var(--color-white);
+}
+
+.manager-tabs .tab i {
+    margin-right: 8px;
+}
+
+/* ------------------- SECCIONES DE FORMULARIO ------------------- */
+
+.form-section {
+    display: none;
+    padding-top: 10px;
+}
+
+.form-section.is-active {
+    display: block;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.form-section h2 {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.form-section h2 i {
+    color: var(--color-primary);
+}
+
+/* ------------------- CAMPOS DEL FORMULARIO ------------------- */
+
+.form-field {
+    margin-bottom: 15px;
+}
+
+.form-field label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+
+.form-field input[type="text"],
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border); /* Gris 2 */
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    box-sizing: border-box;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--color-primary); /* Azul Icesi en focus */
+    box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.15); /* Sombra suave del azul */
+    outline: none;
+}
+
+/* ------------------- BOTÓN DE ENVÍO ------------------- */
+
+.btn-submit {
+    background-color: var(--color-primary); /* Azul Icesi */
+    color: var(--color-white);
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    height: 50px;
+}
+
+.btn-submit:hover {
+    background-color: var(--color-primary-dark); /* Azul un poco más oscuro */
+}
+
+.btn-submit:disabled {
+    background-color: var(--color-icesi-gris-2); /* Gris 2 */
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ------------------- ANIMACIONES ------------------- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------- ADAPTATIVO (RESPONSIVE) ------------------- */
+
+/* Móviles pequeños y medianos */
+@media (max-width: 600px) {
+    .manager-container {
+        margin: 15px;
+        padding: 15px;
+    }
+    .page-title {
+        font-size: 1.5rem;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .full-width {
+        grid-column: auto;
+    }
+}

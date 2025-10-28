@@ -1,0 +1,507 @@
+/* ------------------------------------------------------------------- */
+/* ESTILOS PARA LA GESTIÓN Y EDICIÓN DE ACTIVIDADES CAD */
+/* ------------------------------------------------------------------- */
+
+:root {
+    --color-primary: #5454e9;    /* Azul ICESI */
+    --color-success: #4cb979;    /* Verde ICESI */
+    --color-warning: #e4eb60;    /* Amarillo ICESI */
+    --color-danger: #e9683b;     /* Naranja ICESI */
+    --color-morado: #865cf0;     /* Morado ICESI */
+    --color-gray-1: #88898c;
+    --color-gray-2: #cecfd4;
+    --color-white: #ffffff;
+    --color-bg-light: #f8f9fa;
+}
+
+/* Contenedor principal de edición */
+.edicion-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    margin-bottom: 80px;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: var(--color-gray-1);
+}
+
+.breadcrumb a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb span:last-child {
+    color: var(--color-gray-1);
+    font-weight: 500;
+}
+
+/* Header de página */
+.page-header {
+    background: var(--color-white);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+    border-left: 4px solid var(--color-success);
+}
+
+.page-header h1 {
+    color: var(--color-primary);
+    margin: 0 0 8px 0;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-header p {
+    color: var(--color-gray-1);
+    margin: 0 0 20px 0;
+    font-size: 1rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Tarjetas de actividad */
+.actividades-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.actividad-card {
+    background: var(--color-white);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    border: 1px solid var(--color-gray-2);
+}
+
+.actividad-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    border-bottom: 1px solid var(--color-gray-2);
+}
+
+.actividad-info {
+    display: flex;
+    gap: 15px;
+    flex: 1;
+}
+
+.actividad-imagen {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.actividad-details {
+    flex: 1;
+}
+
+.actividad-nombre {
+    margin: 0 0 8px 0;
+    color: var(--color-primary);
+    font-size: 1.3rem;
+}
+
+.actividad-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.actividad-descripcion {
+    color: var(--color-gray-1);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.actividad-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Sección de horarios */
+.horarios-section {
+    padding: 20px;
+    background: var(--color-bg-light);
+}
+
+.horarios-section h4 {
+    margin: 0 0 15px 0;
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.horarios-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.horario-card {
+    background: var(--color-white);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.horario-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex: 1;
+}
+
+.horario-dia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 120px;
+}
+
+.horario-dia strong {
+    color: var(--color-primary);
+}
+
+.horario-detalles {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.horario-detalles span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-gray-1);
+    font-size: 0.9rem;
+}
+
+.horario-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Badges */
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-artistica {
+    background: #e5f7ed;
+    color: var(--color-success);
+}
+
+.badge-deportiva {
+    background: #e5e5fb;
+    color: var(--color-primary);
+}
+
+.badge-otro {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Estados vacíos */
+.no-horarios, .empty-state {
+    text-align: center;
+    padding: 30px;
+    color: var(--color-gray-1);
+}
+
+.no-horarios i, .empty-state i {
+    margin-bottom: 15px;
+    opacity: 0.7;
+}
+
+.empty-state h3 {
+    color: var(--color-gray-1);
+    margin: 10px 0;
+}
+
+/* Formularios de edición */
+.form-card {
+    background: var(--color-white);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: 1px solid var(--color-gray-2);
+}
+
+.form-header {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-gray-2);
+}
+
+.form-header h1 {
+    color: var(--color-primary);
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-header p {
+    color: var(--color-gray-1);
+    margin: 0;
+}
+
+.edit-form .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.edit-form .form-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--color-primary);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    padding: 12px;
+    border: 1px solid var(--color-gray-2);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.3s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+}
+
+.form-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-field small {
+    margin-top: 5px;
+    color: var(--color-gray-1);
+    font-size: 0.8rem;
+}
+
+.error-message {
+    color: var(--color-danger);
+    font-size: 0.8rem;
+    margin-top: 5px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-gray-2);
+}
+
+/* Botones */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+.btn-primary:hover {
+    background: #4040d8;
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: var(--color-success);
+    color: var(--color-white);
+}
+
+.btn-success:hover {
+    background: #3da86d;
+    transform: translateY(-1px);
+}
+
+.btn-edit {
+    background: var(--color-warning);
+    color: #333;
+}
+
+.btn-edit:hover {
+    background: #d1d94f;
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background: var(--color-danger);
+    color: var(--color-white);
+}
+
+.btn-danger:hover {
+    background: #d8572a;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: var(--color-gray-2);
+    color: var(--color-gray-1);
+}
+
+.btn-secondary:hover {
+    background: #b8b9be;
+    transform: translateY(-1px);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+}
+
+/* Mensajes */
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: #f0f9f4;
+    color: #065f46;
+    border-left-color: var(--color-success);
+}
+
+.alert-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border-left-color: var(--color-danger);
+}
+
+.alert-warning {
+    background: #fffbeb;
+    color: #92400e;
+    border-left-color: var(--color-warning);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .edicion-container {
+        padding: 15px;
+    }
+
+    .actividad-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actividad-info {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .actividad-imagen {
+        align-self: center;
+    }
+
+    .actividad-actions {
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .horario-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .horario-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .horario-detalles {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .edit-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+}

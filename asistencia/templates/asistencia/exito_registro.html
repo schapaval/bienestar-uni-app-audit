@@ -1,0 +1,168 @@
+<!-- asistencia/templates/asistencia/exito_registro.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Registro Exitoso - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 50px auto;
+        text-align: center;
+        padding: 40px;
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        color: #4cb979;
+        margin-bottom: 20px;
+    }
+
+    .success-title {
+        color: #4cb979;
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+
+    .success-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        margin: 30px 0;
+        border-bottom: 5px solid #4cb979;
+        text-align: left;
+    }
+
+    .success-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        padding: 10px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #5454e9;
+        font-size: 0.9rem;
+    }
+
+    .info-value {
+        color: #333;
+        margin-top: 5px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: #5454e9;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #cecfd4;
+        color: #333;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">
+        <i class="fa-solid fa-circle-check"></i>
+    </div>
+
+    <h1 class="success-title">¡Asistencia Registrada Exitosamente!</h1>
+    <p style="color: #88898c; font-size: 1.1rem;">La asistencia ha sido guardada en el sistema.</p>
+
+    <div class="success-card">
+        <h3 style="color: #5454e9; margin-top: 0;">Detalles del Registro</h3>
+
+        <div class="success-info">
+            <div class="info-item">
+                <div class="info-label">Estudiante</div>
+                <div class="info-value">{{ registro.estudiante.get_full_name|default:registro.estudiante.username }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Actividad</div>
+                <div class="info-value">{{ registro.actividad_nombre }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">ID Actividad</div>
+                <div class="info-value" style="font-family: monospace; background: #f0f2ff; padding: 4px 8px; border-radius: 4px;">
+                    {{ registro.actividad_id }}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Tipo</div>
+                <div class="info-value" style="text-transform: capitalize;">{{ registro.actividad_tipo }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Estado</div>
+                <div class="info-value">
+            <span style="padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;
+                  {% if registro.estado == 'presente' %}background: rgba(76, 185, 121, 0.15); color: #4cb979;{% endif %}
+                  {% if registro.estado == 'ausente' %}background: rgba(233, 104, 59, 0.15); color: #e9683b;{% endif %}
+                  {% if registro.estado == 'justificado' %}background: rgba(134, 92, 240, 0.15); color: #865cf0;{% endif %}
+                  {% if registro.estado == 'tardanza' %}background: rgba(228, 235, 96, 0.15); color: #a0a02d;{% endif %}">
+                {{ registro.get_estado_display }}
+            </span>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Fecha</div>
+                <div class="info-value">{{ registro.fecha|date:"d/m/Y" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Hora</div>
+                <div class="info-value">{{ registro.hora_registro|time }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Registrado por</div>
+                <div class="info-value">{{ registro.registrado_por.get_full_name|default:registro.registrado_por.username }}</div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+        <a href="{% url 'asistencia:tomar_manual' %}" class="btn btn-primary">
+            <i class="fa-solid fa-user-plus"></i>
+            Registrar Otro Estudiante
+        </a>
+        <a href="{% url 'asistencia:dashboard' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-chart-bar"></i>
+            Volver al Dashboard
+        </a>
+        <a href="{% url 'asistencia:historial' %}" class="btn btn-secondary">
+            <i class="fa-solid fa-history"></i>
+            Ver Historial
+        </a>
+    </div>
+</div>
+{% endblock %}

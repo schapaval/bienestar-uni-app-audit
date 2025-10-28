@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Horario - {{ object.actividad.nombre }}</title>
+  <link rel="stylesheet" href="{% static 'cad/css/cad_gestor_activ.css' %}">
+  <link rel="stylesheet" href="{% static 'cad/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'cad/css/cad_edicion_styles.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container edicion-container">
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a href="{% url 'cad:lista_actividades' %}">CAD</a>
+    <span>/</span>
+    <a href="{% url 'cad:lista_edicion_actividades' %}">Gestión</a>
+    <span>/</span>
+    <span>Editar Horario</span>
+  </nav>
+
+  <div class="form-card">
+    <div class="form-header">
+      <h1>
+        <i class="fas fa-clock" style="color: #5454e9;"></i>
+        Editar Horario
+      </h1>
+      <p>Actividad: <strong>{{ object.actividad.nombre }}</strong></p>
+    </div>
+
+    <form method="post" class="edit-form">
+      {% csrf_token %}
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="id_dia">Día de la Semana</label>
+          <select name="dia" id="id_dia" required>
+            <option value="">Seleccione el día</option>
+            {% for value, label in DIA_CHOICES %}
+            <option value="{{ value }}" {% if form.dia.value == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+          {% if form.dia.errors %}
+          <div class="error-message">{{ form.dia.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_horario">Rango Horario</label>
+          <input type="text" name="horario" id="id_horario"
+                 value="{{ form.horario.value }}"
+                 placeholder="Ej: 10:00 - 12:00" required>
+          {% if form.horario.errors %}
+          <div class="error-message">{{ form.horario.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_espacio">Espacio/Lugar</label>
+          <input type="text" name="espacio" id="id_espacio"
+                 value="{{ form.espacio.value }}"
+                 placeholder="Ej: Cancha 3 / Salón de Danza" required>
+          {% if form.espacio.errors %}
+          <div class="error-message">{{ form.espacio.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_profesor">Profesor/Instructor</label>
+          <input type="text" name="profesor" id="id_profesor"
+                 value="{{ form.profesor.value }}"
+                 placeholder="Nombre completo" required>
+          {% if form.profesor.errors %}
+          <div class="error-message">{{ form.profesor.errors }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">
+          <i class="fas fa-save"></i> Guardar Cambios
+        </button>
+        <a href="{% url 'cad:lista_edicion_actividades' %}" class="btn btn-secondary">
+          <i class="fas fa-times"></i> Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<!-- Navbar inferior -->
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

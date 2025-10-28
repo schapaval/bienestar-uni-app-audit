@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Universitario - Perfil</title>
+    <!-- Reutilizamos estilos de Psicología para el diseño base -->
+    <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'perfil/css/perfil_styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container perfil-dashboard">
+    <a href="{% url 'perfil_bu:main' %}" class="back-link">
+        <i class="fa-solid fa-chevron-left"></i> Volver a Mi Perfil
+    </a>
+    <h2 class="section-title">Hola, {{ usuario.first_name|default:usuario.username }}</h2>
+    <p class="section-subtitle">Este es tu centro de actividades de Bienestar Universitario.</p>
+
+    <!-- Menú de Acciones por Rol -->
+    <div class="action-menu">
+        {% if es_gestor %}
+        <!-- Menú para Profesores/Gestores -->
+        <a href="{% url 'gestion:crear_actividad' %}" class="action-btn btn-primary">
+            <i class="fa-solid fa-square-plus"></i> Crear Actividad
+        </a>
+        <a href="{% url 'gestion:lista_actividades' %}" class="action-btn btn-secondary">
+            <i class="fa-solid fa-pen-to-square"></i> Gestionar Actividades
+        </a>
+        {% else %}
+        <!-- Menú para Estudiantes/Usuarios -->
+        <a href="{% url 'inicio' %}" class="action-btn btn-primary">
+            <i class="fa-solid fa-dumbbell"></i> Actividades Deportivas
+        </a>
+        <a href="{% url 'psicologia:psicologia_inicio' %}" class="action-btn btn-primary">
+            <i class="fa-solid fa-heart"></i> Citas Psicológicas
+        </a>
+        <a href="{% url 'psu:lista_actividades' %}" class="action-btn btn-primary">
+            <i class="fa-solid fa-hand-holding-heart"></i> Proyectos Sociales
+        </a>
+        <a href="{% url 'cad:lista_actividades' %}" class="action-btn btn-primary">
+            <i class="fa-solid fa-palette"></i> Centro Artístico
+        </a>
+        <a href="{% url 'evaluacion:evaluar' %}" class="action-btn btn-secondary">
+            <i class="fa-solid fa-star"></i> Dejar una Opinión
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Contenido Principal por Rol -->
+    <div class="profile-content">
+        {% if es_gestor %}
+        <!-- Sección: Actividades Creadas por Mí (Profesor/Gestor) -->
+        <h3 class="content-title">Actividades que has Creado ({{ actividades_creadas|length }})</h3>
+        {% if actividades_creadas %}
+        {% include 'components/lista_actividades_gestion.html' with actividades=actividades_creadas %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-clipboard-list fa-2x" style="color:#d1d5db;"></i>
+            <p>Aún no has creado ninguna actividad. Usa el botón "Crear Actividad" para empezar.</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <!-- Sección: Mis Actividades (Estudiante) -->
+        <h3 class="content-title">Mis Actividades ({{ total_actividades }})</h3>
+
+        {% if actividades_inscritas or citas_psicologicas or actividades_psu or actividades_cad %}
+        <!-- Actividades Deportivas -->
+        {% if actividades_inscritas %}
+        <div class="activity-section">
+            <h4 class="section-subtitle">
+                <i class="fa-solid fa-dumbbell"></i> Actividades Deportivas ({{ actividades_inscritas|length }})
+            </h4>
+            {% include 'components/lista_inscripciones.html' with inscripciones=actividades_inscritas %}
+        </div>
+        {% endif %}
+
+        <!-- Citas Psicológicas -->
+        {% if citas_psicologicas %}
+        <div class="activity-section">
+            <h4 class="section-subtitle">
+                <i class="fa-solid fa-heart"></i> Citas Psicológicas ({{ citas_psicologicas|length }})
+            </h4>
+            {% include 'components/lista_citas_psicologicas.html' with citas=citas_psicologicas %}
+        </div>
+        {% endif %}
+
+        <!-- Actividades PSU -->
+        {% if actividades_psu %}
+        <div class="activity-section">
+            {% include 'components/lista_actividades_psu.html' with actividades_psu=actividades_psu %}
+        </div>
+        {% endif %}
+
+        <!-- Actividades CAD -->
+        {% if actividades_cad %}
+        <div class="activity-section">
+            {% include 'components/lista_actividades_cad.html' with actividades_cad=actividades_cad %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-clipboard-question fa-2x" style="color:#d1d5db;"></i>
+            <p>No estás inscrito en ninguna actividad.
+                <a href="{% url 'deportes:inicio' %}">¡Explora las opciones deportivas!</a>,
+                <a href="{% url 'psicologia:psicologia_inicio' %}">¡Reserva una cita psicológica!</a>,
+                <a href="{% url 'psu:lista_actividades' %}">¡Participa en proyectos sociales!</a> o
+                <a href="{% url 'cad:lista_actividades' %}">¡Descubre actividades artísticas y deportivas!</a>
+            </p>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+
+</main>
+
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

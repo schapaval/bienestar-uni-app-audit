@@ -1,0 +1,245 @@
+<!-- asistencia/templates/asistencia/generar_qr.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Generar Código QR - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+    .qr-container {
+        max-width: 800px;
+        margin: 20px auto 80px auto;
+        padding: 0 15px;
+    }
+
+    .qr-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .form-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        margin-bottom: 30px;
+        border-bottom: 5px solid #865cf0;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #5454e9;
+        font-size: 1.1rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #cecfd4;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #5454e9;
+        box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #5454e9;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #cecfd4;
+        color: #333;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .info-card {
+        background: #f0f2ff;
+        padding: 25px;
+        border-radius: 12px;
+        border-left: 4px solid #5454e9;
+        margin-top: 30px;
+    }
+
+    .info-title {
+        color: #5454e9;
+        margin-top: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-list {
+        margin: 15px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .info-list li {
+        margin-bottom: 8px;
+        color: #666;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="qr-container">
+
+    <!-- Header -->
+    <div class="qr-header">
+        <a href="{% url 'asistencia:dashboard' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 20px;">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver al Dashboard
+        </a>
+        <h2 style="color: #5454e9; margin: 0;">
+            <i class="fa-solid fa-qrcode"></i>
+            Generar Código QR
+        </h2>
+        <p style="color: #88898c;">Crea un código QR temporal para registro grupal de asistencia</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <!-- Tipo de Actividad -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fa-solid fa-tag"></i>
+                        Tipo de Actividad
+                    </label>
+                    <select name="actividad_tipo" class="form-control" required>
+                        <option value="">Seleccionar tipo...</option>
+                        <option value="deporte">Deporte</option>
+                        <option value="psu">Proyecto Social (PSU)</option>
+                        <option value="cad">Centro Artístico (CAD)</option>
+                    </select>
+                    {% if form.actividad_tipo.errors %}
+                    <div style="color: #e9683b; font-size: 0.9rem; margin-top: 5px;">
+                        {{ form.actividad_tipo.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ID de Actividad -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fa-solid fa-hashtag"></i>
+                        ID de Actividad
+                    </label>
+                    <input type="number"
+                           name="actividad_id"
+                           class="form-control"
+                           placeholder="Ej: 123"
+                           required>
+                    {% if form.actividad_id.errors %}
+                    <div style="color: #e9683b; font-size: 0.9rem; margin-top: 5px;">
+                        {{ form.actividad_id.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Duración -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fa-solid fa-clock"></i>
+                        Duración (minutos)
+                    </label>
+                    <input type="number"
+                           name="duracion_minutos"
+                           class="form-control"
+                           value="15"
+                           min="1"
+                           max="60"
+                           required>
+                    <small style="color: #88898c; font-size: 0.8rem;">
+                        El QR expirará después de este tiempo (1-60 minutos)
+                    </small>
+                    {% if form.duracion_minutos.errors %}
+                    <div style="color: #e9683b; font-size: 0.9rem; margin-top: 5px;">
+                        {{ form.duracion_minutos.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'asistencia:dashboard' %}" class="btn btn-secondary">
+                    <i class="fa-solid fa-times"></i>
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-qrcode"></i>
+                    Generar QR
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Información -->
+    <div class="info-card">
+        <h3 class="info-title">
+            <i class="fa-solid fa-circle-info"></i>
+            ¿Cómo funciona el registro por QR?
+        </h3>
+        <ul class="info-list">
+            <li><strong>Genera el código QR</strong> para una actividad específica</li>
+            <li><strong>Los estudiantes escanean el QR</strong> con sus dispositivos móviles</li>
+            <li><strong>La asistencia se registra automáticamente</strong> como "Presente"</li>
+            <li><strong>El código expira</strong> después del tiempo configurado</li>
+            <li><strong>Ideal para grupos grandes</strong> y registro rápido</li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}

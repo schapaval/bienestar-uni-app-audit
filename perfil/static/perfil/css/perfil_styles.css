@@ -1,0 +1,714 @@
+/* --- Estilos específicos del Perfil --- */
+
+/* Estilos de la tarjeta de usuario */
+.user-info-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.user-avatar-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar-fallback {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: #fff;
+    background-color: var(--brand); /* Usamos el color de marca ICESI */
+    border: 3px solid var(--accent);
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.user-role {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    background-color: var(--bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+/* Menú de Acciones */
+.action-menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background: var(--brand);
+    color: var(--card);
+}
+.btn-primary:hover {
+    background: #4a4cd0;
+}
+
+.btn-secondary {
+    background: var(--line);
+    color: var(--ink);
+}
+.btn-secondary:hover {
+    background: #d1d5db;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: var(--card);
+}
+
+/* Contenido Principal (Listas) */
+.content-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 15px 0 10px;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 5px;
+}
+
+.list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.item-details {
+    flex-grow: 1;
+}
+.item-title {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+}
+.item-date {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+}
+
+/* Etiquetas de tipo de actividad */
+.item-type {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+.type-deportes {
+    background-color: #2980b920;
+    color: #2980b9;
+}
+.type-psicología {
+    background-color: #8e44ad20;
+    color: #8e44ad;
+}
+.type-general {
+    background-color: #27ae6020;
+    color: #27ae60;
+}
+
+.item-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-small {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.btn-small.btn-primary {
+    background: var(--brand);
+    color: var(--card);
+}
+.btn-small.btn-danger {
+    background: var(--danger);
+    color: var(--card);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .action-menu {
+        grid-template-columns: 1fr;
+    }
+    .user-info-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .user-info-card .btn-danger {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .item-actions {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+/* ------------------------------------------------------------------- */
+/* PALETA ICESI:
+ * Azul Icesi: #5454e9
+ * Blanco: #ffffff
+ * Amarillo Icesi: #e4eb60
+ * Naranja Icesi: #e9683b
+ * Morado Icesi: #865cf0
+ * Verde Icesi: #4cb979
+ * Gris 1: #88898c
+ * Gris 2: #cecfd4
+/* ------------------------------------------------------------------- */
+
+/* ------------------------------------------------------------------- */
+/* GENERAL Y LAYOUT (Asegura el scroll) */
+/* ------------------------------------------------------------------- */
+
+.perfil-dashboard {
+    /* Mantiene el contenedor principal centrado y con límites */
+    max-width: 900px;
+    margin: 20px auto 80px auto; /* 80px abajo para dejar espacio al navbar fijo */
+    padding: 0 15px;
+}
+
+.profile-content {
+    /* Contenedor principal de las tarjetas. Permite que el contenido sea scrolleable. */
+    margin-top: 20px;
+    padding-bottom: 20px;
+}
+
+/* ------------------------------------------------------------------- */
+/* LISTADO DE ACTIVIDADES (Contenedor de Tarjetas) */
+/* ------------------------------------------------------------------- */
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ------------------------------------------------------------------- */
+/* TARJETA DE INSCRIPCIÓN (inscription-card) */
+/* ------------------------------------------------------------------- */
+
+.inscription-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background-color: #ffffff;
+    border: 1px solid #cecfd4; /* Gris 2 para el borde sutil */
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.inscription-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.activity-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.activity-title {
+    font-size: 1.15em;
+    font-weight: 700;
+    color: #5454e9; /* Azul Icesi */
+    margin: 0;
+}
+
+.activity-meta {
+    font-size: 0.9em;
+    color: #88898c; /* Gris 1 para la información secundaria */
+    margin: 0;
+}
+
+.activity-meta i {
+    margin-right: 5px;
+    color: #cecfd4; /* Gris 2 para los iconos */
+}
+
+/* ------------------------------------------------------------------- */
+/* ACCIONES Y ESTADO */
+/* ------------------------------------------------------------------- */
+
+.activity-actions {
+    display: flex;
+    flex-direction: column; /* Apila los botones en móvil y desktop */
+    align-items: flex-end;
+    gap: 8px;
+    margin-left: 20px;
+}
+
+/* Botones de Acción */
+.btn-action {
+    padding: 8px 15px;
+    font-size: 0.9em;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.2s, opacity 0.2s;
+    min-width: 120px;
+    text-align: center;
+}
+
+/* Botón "Opinar" o "Evaluar" */
+.btn-evaluar {
+    background-color: #e4eb60; /* Amarillo Icesi */
+    color: #5454e9; /* Texto en Azul Icesi para contraste */
+}
+
+.btn-evaluar:hover {
+    background-color: #d1d94f; /* Un poco más oscuro que el amarillo Icesi */
+}
+
+/* Botón Cancelar Deshabilitado */
+.btn-secondary.disabled {
+    background-color: #cecfd4; /* Gris 2 */
+    color: #88898c; /* Gris 1 */
+    cursor: not-allowed;
+}
+
+/* Badge de Estado */
+.status-badge {
+    padding: 5px 10px;
+    font-size: 0.8em;
+    font-weight: 700;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.status-activa {
+    /* Estado Activa: Éxito (Verde Icesi) */
+    background-color: #e6ffe6; /* Fondo claro de éxito */
+    color: #4cb979; /* Verde Icesi */
+    border: 1px solid #4cb979;
+}
+
+.status-cancelada {
+    /* Estado Cancelada: Peligro/Advertencia (Naranja Icesi) */
+    background-color: #fbede5; /* Fondo claro de advertencia */
+    color: #e9683b; /* Naranja Icesi */
+    border: 1px solid #e9683b;
+}
+
+.status-completada {
+    /* Estado Completada: Neutro (Azul Icesi) */
+    background-color: #e5e5fb; /* Fondo claro de Azul Icesi */
+    color: #5454e9; /* Azul Icesi */
+    border: 1px solid #5454e9;
+}
+
+/* Media Query para pantallas más pequeñas (movil) */
+@media (max-width: 600px) {
+    .inscription-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .activity-actions {
+        width: 100%;
+        flex-direction: row; /* Botones uno al lado del otro en móvil */
+        justify-content: space-between; /* Distribuye los botones */
+        margin-left: 0;
+    }
+    .btn-action {
+        flex: 1; /* Ocupan el espacio disponible */
+        min-width: unset;
+    }
+
+    /* Secciones de actividades */
+    .activity-section {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e1e5e9;
+    }
+
+    .activity-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .section-subtitle {
+        color: #5a5de0;
+        font-size: 1.2em;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Tarjetas de citas psicológicas */
+    .cita-card {
+        border-left: 4px solid #ec4899; /* Color rosa para psicología */
+    }
+
+    .cita-card .activity-title {
+        color: #ec4899;
+    }
+
+    /* Estados de actividades */
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.875em;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-activa {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-confirmada {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-cancelada {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .status-completada {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    /* Botones de acción */
+    .btn-action {
+        padding: 8px 16px;
+        font-size: 0.875em;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-evaluar {
+        background: #f59e0b;
+        color: white;
+        border: none;
+    }
+
+    .btn-evaluar:hover {
+        background: #d97706;
+        color: white;
+    }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: white;
+        border: none;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+    }
+
+    /* Menú de acciones mejorado */
+    .action-menu {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .btn-primary {
+        background: #5a5de0;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #474abe;
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: #6b7280;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #4b5563;
+        transform: translateY(-2px);
+    }
+
+    /* Estados vacíos mejorados */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6b7280;
+        background: #f9fafb;
+        border-radius: 12px;
+        border: 2px dashed #e5e7eb;
+    }
+
+    .empty-state a {
+        color: #5a5de0;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .empty-state a:hover {
+        text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .action-menu {
+            grid-template-columns: 1fr;
+        }
+
+        .activity-actions {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-action {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* ESTILOS ESPECÍFICOS PARA ACTIVIDADES PSU */
+    /* ------------------------------------------------------------------- */
+
+    /* Tarjeta PSU con borde naranja */
+    .psu-card {
+        border-left: 4px solid #e9683b; /* Naranja Icesi */
+        background: linear-gradient(135deg, #ffffff 0%, #fff9f7 100%);
+    }
+
+    /* Título de actividad PSU en naranja */
+    .psu-card .activity-title {
+        color: #e9683b; /* Naranja Icesi */
+    }
+
+    /* Iconos PSU en naranja */
+    .psu-card .activity-meta i {
+        color: #e9683b; /* Naranja Icesi */
+    }
+
+    /* Badge específico para PSU */
+    .psu-card .status-badge {
+        background-color: #fbede5; /* Fondo claro naranja */
+        color: #e9683b; /* Naranja Icesi */
+        border: 1px solid #e9683b;
+    }
+
+    /* Botones PSU */
+    .psu-card .btn-action[style*="background-color: #e9683b"] {
+        background-color: #e9683b !important;
+        color: white !important;
+        border: none;
+    }
+
+    .psu-card .btn-action[style*="background-color: #e9683b"]:hover {
+        background-color: #d8572a !important; /* Naranja más oscuro */
+    }
+
+    /* Botón de cancelar para PSU */
+    .psu-card .btn-warning {
+        background-color: #865cf0; /* Morado Icesi para cancelar */
+        color: white;
+        border: none;
+    }
+
+    .psu-card .btn-warning:hover {
+        background-color: #7548e0; /* Morado más oscuro */
+    }
+
+    /* Estados vacíos PSU */
+    .empty-state .fa-hand-holding-heart {
+        color: #e9683b !important;
+    }
+
+    /* Sección PSU en el dashboard */
+    .activity-section:has(.psu-card) {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e1e5e9;
+    }
+
+    .activity-section:has(.psu-card):last-child {
+        border-bottom: none;
+    }
+
+    /* Responsive para PSU */
+    @media (max-width: 600px) {
+        .psu-card .activity-actions {
+            width: 100%;
+            flex-direction: row;
+            justify-content: space-between;
+            margin-left: 0;
+        }
+
+        .psu-card .btn-action {
+            flex: 1;
+            min-width: unset;
+            margin: 0 5px;
+        }
+
+        .psu-card .activity-details {
+            width: 100%;
+        }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* ESTILOS ESPECÍFICOS PARA ACTIVIDADES CAD EN EL PERFIL */
+    /* ------------------------------------------------------------------- */
+
+    /* Tarjeta CAD con borde morado */
+    .cad-card {
+        border-left: 4px solid #865cf0; /* Morado ICESI */
+        background: linear-gradient(135deg, #ffffff 0%, #f9f7ff 100%);
+    }
+
+    /* Título de actividad CAD en morado */
+    .cad-card .activity-title {
+        color: #865cf0; /* Morado ICESI */
+    }
+
+    /* Iconos CAD en morado */
+    .cad-card .activity-meta i {
+        color: #865cf0; /* Morado ICESI */
+    }
+
+    /* Badge específico para CAD */
+    .cad-card .status-badge {
+        background-color: #f3f0ff; /* Fondo claro morado */
+        color: #865cf0; /* Morado ICESI */
+        border: 1px solid #865cf0;
+    }
+
+    /* Botones CAD */
+    .cad-card .btn-action[style*="background-color: #865cf0"] {
+        background-color: #865cf0 !important;
+        color: white !important;
+        border: none;
+    }
+
+    .cad-card .btn-action[style*="background-color: #865cf0"]:hover {
+        background-color: #7548e0 !important; /* Morado más oscuro */
+    }
+
+    /* Estados vacíos CAD */
+    .empty-state .fa-palette {
+        color: #865cf0 !important;
+    }
+
+    /* Sección CAD en el dashboard */
+    .activity-section:has(.cad-card) {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e1e5e9;
+    }
+
+    .activity-section:has(.cad-card):last-child {
+        border-bottom: none;
+    }
+
+    /* Responsive para CAD */
+    @media (max-width: 600px) {
+        .cad-card .activity-actions {
+            width: 100%;
+            flex-direction: row;
+            justify-content: space-between;
+            margin-left: 0;
+        }
+
+        .cad-card .btn-action {
+            flex: 1;
+            min-width: unset;
+            margin: 0 5px;
+        }
+
+        .cad-card .activity-details {
+            width: 100%;
+        }
+    }
+}

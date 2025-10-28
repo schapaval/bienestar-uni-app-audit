@@ -1,0 +1,319 @@
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Reportes por Actividad - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+    .reportes-container {
+        max-width: 1200px;
+        margin: 20px auto 80px auto;
+        padding: 0 15px;
+    }
+
+    .reportes-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        text-align: center;
+        border-bottom: 5px solid #5454e9;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0;
+        color: #5454e9;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #88898c;
+        margin: 5px 0 0 0;
+    }
+
+    .actividades-grid {
+        display: grid;
+        gap: 20px;
+    }
+
+    .actividad-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border-left: 5px solid #5454e9;
+    }
+
+    .actividad-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+
+    .actividad-header {
+        background: #f8fafc;
+        padding: 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .actividad-title {
+        margin: 0;
+        color: #5454e9;
+        font-size: 1.2rem;
+    }
+
+    .actividad-meta {
+        color: #88898c;
+        font-size: 0.9rem;
+        margin: 5px 0 0 0;
+    }
+
+    .actividad-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 15px;
+        padding: 20px;
+    }
+
+    .stat-mini {
+        text-align: center;
+    }
+
+    .stat-mini-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .stat-mini-presente { color: #4cb979; }
+    .stat-mini-ausente { color: #e9683b; }
+    .stat-mini-justificado { color: #865cf0; }
+    .stat-mini-tardanza { color: #e4eb60; }
+
+    .stat-mini-label {
+        font-size: 0.8rem;
+        color: #88898c;
+        margin: 2px 0 0 0;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 10px 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: #4cb979;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .actividad-actions {
+        padding: 15px 20px;
+        background: #f8fafc;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-primary {
+        background: #5454e9;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #cecfd4;
+        color: #333;
+    }
+
+    .btn-success {
+        background: #4cb979;
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #88898c;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .badge-deporte { background: rgba(84, 84, 233, 0.1); color: #5454e9; }
+    .badge-psu { background: rgba(233, 104, 59, 0.1); color: #e9683b; }
+    .badge-cad { background: rgba(134, 92, 240, 0.1); color: #865cf0; }
+
+    @media (max-width: 768px) {
+        .actividad-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .actividad-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="reportes-container">
+
+    <!-- Header -->
+    <div class="reportes-header">
+        <a href="{% url 'asistencia:dashboard' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 20px;">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver al Dashboard
+        </a>
+        <h2 style="color: #5454e9; margin: 0;">
+            <i class="fa-solid fa-chart-line"></i>
+            Reportes por Actividad
+        </h2>
+        <p style="color: #88898c;">Analiza las estadísticas de asistencia por actividad</p>
+    </div>
+
+    <!-- Resumen General -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <h3 class="stat-number">{{ total_actividades }}</h3>
+            <p class="stat-label">Actividades Registradas</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="stat-number">{{ total_registros_general }}</h3>
+            <p class="stat-label">Total de Registros</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="stat-number">{{ total_presentes_general }}</h3>
+            <p class="stat-label">Total Presentes</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="stat-number">{{ porcentaje_asistencia_general }}%</h3>
+            <p class="stat-label">Asistencia General</p>
+        </div>
+    </div>
+
+    <!-- Lista de Actividades -->
+    <div class="actividades-grid">
+        {% if actividades %}
+        {% for actividad in actividades %}
+        <div class="actividad-card">
+            <div class="actividad-header">
+                <h3 class="actividad-title">
+                    {{ actividad.nombre }}
+                    <span class="badge badge-{{ actividad.tipo }}">{{ actividad.tipo|upper }}</span>
+                </h3>
+                <p class="actividad-meta">
+                    ID: {{ actividad.id }} |
+                    Última actividad: {% if actividad.ultima_fecha %}{{ actividad.ultima_fecha|date:"d/m/Y" }}{% else %}Nunca{% endif %}
+                </p>
+            </div>
+
+            <div class="actividad-stats">
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number">{{ actividad.total_registros }}</h4>
+                    <p class="stat-mini-label">Total</p>
+                </div>
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number stat-mini-presente">{{ actividad.presentes }}</h4>
+                    <p class="stat-mini-label">Presentes</p>
+                </div>
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number stat-mini-ausente">{{ actividad.ausentes }}</h4>
+                    <p class="stat-mini-label">Ausentes</p>
+                </div>
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number stat-mini-justificado">{{ actividad.justificados }}</h4>
+                    <p class="stat-mini-label">Justificados</p>
+                </div>
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number stat-mini-tardanza">{{ actividad.tardanzas }}</h4>
+                    <p class="stat-mini-label">Tardanzas</p>
+                </div>
+                <!-- Agregar estas nuevas métricas -->
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number">{{ actividad.total_estudiantes_unicos }}</h4>
+                    <p class="stat-mini-label">Estudiantes</p>
+                </div>
+                <div class="stat-mini">
+                    <h4 class="stat-mini-number">{{ actividad.frecuencia_promedio }}</h4>
+                    <p class="stat-mini-label">Promedio/Est.</p>
+                </div>
+            </div>
+
+            <!-- Barra de progreso de asistencia -->
+            <div style="padding: 0 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="font-size: 0.8rem; color: #88898c;">Porcentaje de Asistencia</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: #4cb979;">{{ actividad.porcentaje_asistencia }}%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ actividad.porcentaje_asistencia }}%"></div>
+                </div>
+            </div>
+
+            <div class="actividad-actions">
+                <a href="{% url 'asistencia:detalle_actividad' actividad.tipo actividad.id %}" class="btn btn-primary">
+                    <i class="fa-solid fa-chart-bar"></i>
+                    Ver Detalles
+                </a>
+                <a href="{% url 'asistencia:exportar_reporte_actividad' actividad.tipo actividad.id %}" class="btn btn-success">
+                    <i class="fa-solid fa-download"></i>
+                    Exportar CSV
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-chart-line" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;"></i>
+            <h3>No hay actividades registradas</h3>
+            <p>Comienza registrando asistencias para ver estadísticas</p>
+            <a href="{% url 'asistencia:tomar_manual' %}" class="btn btn-primary" style="margin-top: 15px;">
+                <i class="fa-solid fa-user-plus"></i>
+                Registrar Primera Asistencia
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

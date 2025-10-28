@@ -1,0 +1,170 @@
+<!-- psu/detalle.html -->
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle: {{ actividad.nombre_actividad }} - PSU</title>
+  <link rel="stylesheet" href="{% static 'deportes/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'deportes/css/detalle_deporte.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Estilos específicos para PSU -->
+  <link rel="stylesheet" href="{% static 'psu/css/psu_styles.css' %}">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="detalle-container">
+
+  <!-- Banner/Imagen de la Actividad -->
+  <img src="{% static actividad.imagen_url %}" onerror="this.src='{% static 'psu/img/default_psu.png' %}'" alt="Imagen de {{ actividad.nombre_actividad }}" class="banner-detalle">
+
+  <!-- Detalles de la Actividad -->
+  <div class="detalle-header">
+    <h1>{{ actividad.nombre_actividad }}</h1>
+    <span class="fecha-etiqueta"><i class="fa-solid fa-calendar-day"></i> {{ actividad.fecha|date:"j F Y"|capfirst }}</span>
+
+    <!-- Badge de estado de inscripción -->
+    {% if actividad.inscripcion_directa %}
+    <span class="badge badge-success" style="background-color: #10b981;">
+        <i class="fa-solid fa-user-plus"></i> Inscripción Directa Disponible
+    </span>
+    {% if actividad.tiene_cupos %}
+    <span class="badge badge-info" style="background-color: #3b82f6;">
+        <i class="fa-solid fa-users"></i> Cupos: {{ actividad.cupos_disponibles }}
+    </span>
+    {% else %}
+    <span class="badge badge-danger" style="background-color: #ef4444;">
+        <i class="fa-solid fa-users-slash"></i> Sin cupos disponibles
+    </span>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="detalle-info">
+    <h2>Descripción del Proyecto</h2>
+    <p>{{ actividad.descripcion }}</p>
+  </div>
+
+  <!-- Sección de Inscripción o Contacto -->
+  <div class="horarios-section contacto-psu">
+    <h2>{% if actividad.inscripcion_directa %}Inscripción{% else %}Contacto y Coordinación{% endif %}</h2>
+
+    <div class="horario-list">
+      <div class="horario-card coordinador-card">
+        <div class="horario-details">
+          <!-- Información del Coordinador -->
+          <div class="horario-main">
+            <span class="dia-label"><i class="fa-solid fa-user-tie"></i> Coordinador</span>
+            <span class="horario-time">{{ actividad.nombre_coordinador }}</span>
+          </div>
+
+          <div class="horario-meta">
+            <p><strong><i class="fa-solid fa-envelope"></i> Email:</strong>
+              <a href="mailto:{{ actividad.email_coordinador }}">{{ actividad.email_coordinador }}</a>
+            </p>
+            {% if actividad.inscripcion_directa %}
+            <p><strong><i class="fa-solid fa-users"></i> Cupos disponibles:</strong>
+              {{ actividad.cupos_disponibles }}
+            </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Contenedor de Acciones (Botones) -->
+        <div class="horario-actions">
+          {% if user.is_authenticated and user.tipo_usuario == 'estudiante' %}
+          {% if actividad.inscripcion_directa %}
+          <!-- Verificar si el usuario ya está inscrito -->
+          {% if user_inscrito %}
+          <button class="btn-action btn-cancelar-psu"
+                  onclick="confirmarCancelacion('{{ actividad.nombre_actividad }}', '{% url "psu:cancelar_inscripcion" actividad.id %}')">
+          <i class="fa-solid fa-user-minus"></i> Cancelar Inscripción
+          </button>
+          {% elif actividad.tiene_cupos %}
+          <button class="btn-action btn-inscripcion-psu"
+                  onclick="confirmarInscripcion('{{ actividad.nombre_actividad }}', '{% url "psu:inscribir_actividad" actividad.id %}')">
+          <i class="fa-solid fa-user-plus"></i> Inscribirse
+          </button>
+          {% else %}
+          <button class="btn-action" disabled style="background-color: #6b7280;">
+            <i class="fa-solid fa-users-slash"></i> Sin Cupos
+          </button>
+          {% endif %}
+          {% endif %}
+          {% endif %}
+
+          <!-- Botón de contacto (siempre visible) -->
+          <a href="mailto:{{ actividad.email_coordinador }}" class="btn-action btn-contactar-psu">
+            <i class="fa-solid fa-paper-plane"></i> Contactar
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensajes de Django -->
+  {% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      <i class="fa-solid fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}times-circle{% else %}exclamation-triangle{% endif %}"></i>
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Botón de regreso -->
+  <a href="{% url 'psu:lista_actividades' %}" class="btn-primary" style="display: block; width: fit-content; margin: 30px auto; background-color: #88898c;">
+    <i class="fa-solid fa-arrow-left"></i> Volver a Actividades
+  </a>
+
+</div>
+
+<!-- Navbar inferior -->
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+
+
+<script>
+  // Función para confirmar inscripción
+  function confirmarInscripcion(nombreActividad, urlInscripcion) {
+    if (confirm(`¿Estás seguro de que quieres inscribirte en "${nombreActividad}"?`)) {
+      window.location.href = urlInscripcion;
+    }
+  }
+
+  // Función para confirmar cancelación
+  function confirmarCancelacion(nombreActividad, urlCancelacion) {
+    if (confirm(`¿Estás seguro de que quieres cancelar tu inscripción en "${nombreActividad}"?`)) {
+      window.location.href = urlCancelacion;
+    }
+  }
+
+  // Mostrar mensajes de Django con temporizador
+  document.addEventListener('DOMContentLoaded', function() {
+    const messages = document.querySelectorAll('.alert');
+    messages.forEach(function(message) {
+      setTimeout(function() {
+        message.style.transition = 'opacity 0.5s ease';
+        message.style.opacity = '0';
+        setTimeout(function() {
+          message.remove();
+        }, 500);
+      }, 5000); // 5 segundos
+    });
+  });
+</script>
+
+</body>
+</html>

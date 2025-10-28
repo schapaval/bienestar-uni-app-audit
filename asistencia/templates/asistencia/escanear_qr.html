@@ -1,0 +1,251 @@
+<!-- asistencia/templates/asistencia/escanear_qr.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Escanear QR - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+  .scan-container {
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 0 15px;
+    text-align: center;
+  }
+
+  .scan-card {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    border-bottom: 5px solid #5454e9;
+  }
+
+  .scan-icon {
+    font-size: 4rem;
+    color: #5454e9;
+    margin-bottom: 20px;
+  }
+
+  .activity-info {
+    background: #f0f2ff;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 25px 0;
+    text-align: left;
+  }
+
+  .info-item {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .info-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: #5454e9;
+  }
+
+  .scan-form {
+    margin: 30px 0;
+  }
+
+  .btn {
+    padding: 15px 30px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  .btn-primary {
+    background: #5454e9;
+    color: white;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-success {
+    background: #4cb979;
+    color: white;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  .message {
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+  }
+
+  .message.success {
+    background: #e6ffe6;
+    color: #4cb979;
+    border: 1px solid #4cb979;
+  }
+
+  .message.error {
+    background: #fbede5;
+    color: #e9683b;
+    border: 1px solid #e9683b;
+  }
+</style>
+
+<div class="scan-container">
+
+  <div class="scan-card">
+    <div class="scan-icon">
+      <i class="fa-solid fa-qrcode"></i>
+    </div>
+
+    <h2 style="color: #5454e9; margin-bottom: 10px;">Registro por QR</h2>
+    <p style="color: #88898c; margin-bottom: 30px;">Escanea este código para registrar tu asistencia</p>
+
+    <!-- Información de la actividad -->
+    <div class="activity-info">
+      <div class="info-item">
+        <span class="info-label">Tipo de Actividad:</span>
+        <span style="text-transform: capitalize;">{{ qr_session.actividad_tipo }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">ID de Actividad:</span>
+        <span>{{ qr_session.actividad_id }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Generado por:</span>
+        <span>{{ qr_session.colaborador.get_full_name|default:qr_session.colaborador.username }}</span>
+      </div>
+    </div>
+
+    {% if user.is_authenticated and user.tipo_usuario == 'estudiante' %}
+    <!-- Formulario para estudiantes -->
+    <div class="scan-form">
+      <p style="color: #666; margin-bottom: 20px;">
+        Hola <strong>{{ user.get_full_name|default:user.username }}</strong>,
+        confirma tu asistencia:
+      </p>
+
+      <form method="post" id="qr-form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success" id="submit-btn">
+          <i class="fa-solid fa-check-circle"></i>
+          Confirmar Mi Asistencia
+        </button>
+      </form>
+
+      <div id="loading-message" style="display: none; margin-top: 20px;">
+        <div style="color: #5454e9;">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          Registrando asistencia...
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById('qr-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submit-btn');
+        const loadingMessage = document.getElementById('loading-message');
+
+        // Mostrar loading
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Procesando...';
+        loadingMessage.style.display = 'block';
+
+        // Enviar con AJAX
+        fetch(this.action, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+          },
+          body: new FormData(this)
+        })
+                .then(response => response.json())
+                .then(data => {
+                  if (data.success) {
+                    // Redirigir a página de éxito
+                    window.location.href = "{% url 'asistencia:exito_qr' 0 %}".replace('0', data.registro_id);
+                  } else {
+                    alert('Error: ' + data.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Confirmar Mi Asistencia';
+                    loadingMessage.style.display = 'none';
+                  }
+                })
+                .catch(error => {
+                  console.error('Error:', error);
+                  alert('Error al registrar asistencia');
+                  submitBtn.disabled = false;
+                  submitBtn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Confirmar Mi Asistencia';
+                  loadingMessage.style.display = 'none';
+                });
+      });
+    </script>
+    {% elif not user.is_authenticated %}
+    <!-- Mensaje para usuarios no autenticados -->
+    <div style="background: #fff9e6; padding: 20px; border-radius: 8px; margin: 20px 0;">
+      <i class="fa-solid fa-exclamation-triangle" style="color: #e4eb60; font-size: 1.5rem; margin-bottom: 10px;"></i>
+      <p style="margin: 0; color: #a0a02d;">
+        <strong>Debes iniciar sesión</strong> para registrar tu asistencia
+      </p>
+      <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary" style="margin-top: 15px;">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        Iniciar Sesión
+      </a>
+    </div>
+    {% else %}
+    <!-- Mensaje para usuarios que no son estudiantes -->
+    <div style="background: #fbede5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+      <i class="fa-solid fa-user-slash" style="color: #e9683b; font-size: 1.5rem; margin-bottom: 10px;"></i>
+      <p style="margin: 0; color: #e9683b;">
+        Solo los <strong>estudiantes</strong> pueden registrar asistencia mediante QR
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- Información adicional -->
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+      <p style="color: #88898c; font-size: 0.9rem; margin: 0;">
+        <i class="fa-solid fa-shield-alt"></i>
+        Tu asistencia se registrará automáticamente como <strong>Presente</strong>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Si el formulario se envió exitosamente, mostrar mensaje de éxito
+  {% if messages %}
+  {% for message in messages %}
+  alert('{{ message }}');
+  {% endfor %}
+  {% endif %}
+
+  // Auto-enviar el formulario después de 3 segundos si es estudiante
+  {% if user.is_authenticated and user.tipo_usuario == 'estudiante' %}
+  setTimeout(function() {
+    document.querySelector('form').submit();
+  }, 3000);
+  {% endif %}
+</script>
+{% endblock %}

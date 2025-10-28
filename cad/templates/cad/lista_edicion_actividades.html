@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Actividades CAD</title>
+    <link rel="stylesheet" href="{% static 'cad/css/cad_gestor_activ.css' %}">
+    <link rel="stylesheet" href="{% static 'cad/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'cad/css/cad_edicion_styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container edicion-container">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="{% url 'cad:lista_actividades' %}">CAD</a>
+        <span>/</span>
+        <span>Gestión de Actividades</span>
+    </nav>
+
+    <!-- Header de la página -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-edit" style="color: #4cb979;"></i>
+            Gestión de Actividades CAD
+        </h1>
+        <p>Administra y actualiza las actividades del Centro Artístico Deportivo</p>
+
+        <div class="action-buttons">
+            <a href="{% url 'cad:cad_manager_view' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Nueva Actividad
+            </a>
+            <a href="{% url 'cad:lista_actividades' %}" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> Ver Vista Estudiante
+            </a>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Lista de Actividades -->
+    <div class="actividades-list">
+        {% for actividad in actividades %}
+        <div class="actividad-card">
+            <div class="actividad-header">
+                <div class="actividad-info">
+                    <img src="{% static actividad.imagen_url %}" alt="{{ actividad.nombre }}"
+                         class="actividad-imagen" onerror="this.src='{% static 'cad/img/default_activity.png' %}'">
+                    <div class="actividad-details">
+                        <h3 class="actividad-nombre">{{ actividad.nombre }}</h3>
+                        <div class="actividad-meta">
+                            <span class="badge badge-{{ actividad.tipo|lower }}">
+                                {{ actividad.get_tipo_display }}
+                            </span>
+                            <span class="horarios-count">
+                                <i class="fas fa-clock"></i>
+                                {{ actividad.horarios.count }} horario(s)
+                            </span>
+                        </div>
+                        <p class="actividad-descripcion">{{ actividad.descripcion|truncatewords:30 }}</p>
+                    </div>
+                </div>
+
+                <div class="actividad-actions">
+                    <a href="{% url 'cad:editar_actividad' actividad.pk %}" class="btn btn-edit">
+                        <i class="fas fa-edit"></i> Editar Actividad
+                    </a>
+                    <button class="btn btn-danger"
+                            onclick="confirmarEliminacion('actividad', '{{ actividad.nombre }}', '{% url 'cad:eliminar_actividad' actividad.pk %}')">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lista de Horarios -->
+            {% if actividad.horarios.all %}
+            <div class="horarios-section">
+                <h4>
+                    <i class="fas fa-calendar-alt"></i>
+                    Horarios de esta actividad
+                </h4>
+                <div class="horarios-grid">
+                    {% for horario in actividad.horarios.all %}
+                    <div class="horario-card">
+                        <div class="horario-info">
+                            <div class="horario-dia">
+                                <i class="fas fa-calendar-day"></i>
+                                <strong>{{ horario.get_dia_display }}</strong>
+                            </div>
+                            <div class="horario-detalles">
+                                <span><i class="fas fa-clock"></i> {{ horario.horario }}</span>
+                                <span><i class="fas fa-map-marker-alt"></i> {{ horario.espacio }}</span>
+                                <span><i class="fas fa-user-tie"></i> {{ horario.profesor }}</span>
+                            </div>
+                        </div>
+                        <div class="horario-actions">
+                            <a href="{% url 'cad:editar_horario' horario.pk %}" class="btn btn-sm btn-edit">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <button class="btn btn-sm btn-danger"
+                                    onclick="confirmarEliminacion('horario', '{{ horario.dia }} {{ horario.horario }}', '{% url 'cad:eliminar_horario' horario.pk %}')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="no-horarios">
+                <i class="fas fa-calendar-times"></i>
+                <p>Esta actividad no tiene horarios asignados.</p>
+                <a href="{% url 'cad:cad_manager_view' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Agregar Horario
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-palette fa-3x" style="color: #cecfd4;"></i>
+            <h3>No hay actividades creadas</h3>
+            <p>Comienza creando la primera actividad del Centro Artístico Deportivo</p>
+            <a href="{% url 'cad:cad_manager_view' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Primera Actividad
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+<!-- Navbar inferior -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<script>
+    // Confirmación para eliminar actividades y horarios
+    function confirmarEliminacion(tipo, nombre, urlEliminacion) {
+        const mensaje = tipo === 'actividad'
+            ? `¿Estás seguro de que quieres eliminar la actividad "${nombre}"? Esta acción eliminará todos los horarios asociados y no se puede deshacer.`
+            : `¿Estás seguro de que quieres eliminar el horario del ${nombre}?`;
+
+        if (confirm(mensaje)) {
+            fetch(urlEliminacion, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json',
+                },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al eliminar. Por favor intenta nuevamente.');
+                });
+        }
+    }
+
+    // Función para obtener el token CSRF
+    function getCSRFToken() {
+        const name = 'csrftoken';
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Auto-ocultar mensajes después de 5 segundos
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            }, 5000);
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,123 @@
+/* ------------------------------------------------------------------- */
+/* PALETA ICESI
+ * Azul Icesi: #5454e9
+ * Amarillo Icesi: #e4eb60
+ * Naranja Icesi: #e9683b
+ * Morado Icesi: #865cf0
+ * Verde Icesi: #4cb979
+ * Gris 1: #88898c
+ * Gris 2: #cecfd4
+/* ------------------------------------------------------------------- */
+
+.search-container {
+    max-width: 900px;
+    margin: 20px auto 80px auto;
+    padding: 0 15px;
+}
+
+/* ESTILOS DE LA BARRA DE BÚSQUEDA */
+.search-bar-wrapper {
+    margin-bottom: 40px;
+    /* Sombra sutil con tono Azul Icesi */
+    box-shadow: 0 10px 20px rgba(84, 84, 233, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    /* Borde Azul Icesi */
+    border: 2px solid #5454e9;
+    border-radius: 12px;
+    padding: 10px 20px;
+}
+
+.search-bar input {
+    flex-grow: 1;
+    border: none;
+    padding: 10px;
+    font-size: 1.1em;
+    outline: none;
+    color: #5454e9;
+}
+
+.search-bar input::placeholder {
+    color: #cecfd4; /* Gris 2 */
+}
+
+.search-bar button {
+    background-color: transparent;
+    border: none;
+    color: #5454e9; /* Icono de lupa en Azul Icesi */
+    padding: 10px;
+    cursor: pointer;
+    font-size: 1.2em;
+}
+
+/* ESTILOS DE LOS CUADROS DE NAVEGACIÓN RÁPIDA */
+.quick-nav-grid {
+    display: grid;
+    /* Layout adaptable: 2 columnas en móvil, 3 en tablet/desktop */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.nav-card {
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    text-decoration: none;
+    color: #5454e9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    /* Borde inferior de color Amarillo Icesi */
+    border-bottom: 5px solid #e4eb60;
+}
+
+.nav-card:hover {
+    transform: translateY(-5px);
+    /* Sombra más pronunciada */
+    box-shadow: 0 12px 25px rgba(84, 84, 233, 0.15);
+}
+
+.nav-card i {
+    font-size: 3em;
+    margin-bottom: 15px;
+    padding: 15px;
+    border-radius: 50%;
+    background-color: #f7f7fe; /* Fondo muy claro */
+}
+
+.nav-card-title {
+    font-size: 1.1em;
+    font-weight: 700;
+    margin: 0;
+    color: #5454e9; /* Azul Icesi */
+}
+
+/* Colores de los iconos según el tema */
+.nav-card.deportes i { color: #5454e9; background-color: rgba(84, 84, 233, 0.1); } /* Azul */
+.nav-card.psicologia i { color: #e9683b; background-color: rgba(233, 104, 59, 0.1); } /* Naranja */
+.nav-card.torneos i { color: #865cf0; background-color: rgba(134, 92, 240, 0.1); } /* Morado */
+.nav-card.evaluar i { color: #e4eb60; background-color: rgba(228, 235, 96, 0.1); } /* Amarillo */
+.nav-card.social i { color: #4cb979; background-color: rgba(76, 185, 121, 0.1); } /* Verde */
+.nav-card.cadi i { color: #5454e9; background-color: rgba(84, 84, 233, 0.1); } /* Azul */
+
+/* Ajuste de margen para el título de la sección */
+.section-title.busqueda {
+    margin-top: 0;
+    color: #5454e9;
+}
+
+@media (max-width: 600px) {
+    .quick-nav-grid {
+        grid-template-columns: 1fr; /* Una sola columna en móviles */
+    }
+}

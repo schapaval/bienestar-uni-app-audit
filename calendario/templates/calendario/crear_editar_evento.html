@@ -1,0 +1,308 @@
+<!-- calendario/templates/calendario/crear_editar_evento.html -->
+{% extends 'calendario/base_calendario.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'calendario/css/formulario_eventos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="form-header">
+    <h1>
+      <i class="fas fa-{{ editing|yesno:'edit,plus' }}"></i>
+      {{ editing|yesno:'Editar Evento,Crear Nuevo Evento' }}
+    </h1>
+    <a href="{% url 'calendario:calendario_principal' %}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Volver al Calendario
+    </a>
+  </div>
+
+  <!-- Mostrar mensajes -->
+  {% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Mostrar errores del formulario -->
+  {% if form.errors %}
+  <div class="alert alert-danger">
+    <strong>Por favor corrige los siguientes errores:</strong>
+    <ul>
+      {% for field, errors in form.errors.items %}
+      {% for error in errors %}
+      <li>{{ field|title }}: {{ error }}</li>
+      {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" class="event-form" id="event-form">
+    {% csrf_token %}
+
+    <!-- Información básica del evento -->
+    <div class="field-group">
+      <h3 style="margin: 0 0 20px 0; color: var(--form-primary);">
+        <i class="fas fa-info-circle"></i> Información Básica
+      </h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="{{ form.titulo.id_for_label }}" data-required="*">Título del Evento</label>
+          <input type="text"
+                 name="{{ form.titulo.name }}"
+                 id="{{ form.titulo.id_for_label }}"
+                 class="form-control"
+                 value="{{ form.titulo.value|default:'' }}"
+                 placeholder="Ej: Examen de Matemáticas"
+                 required>
+          {% if form.titulo.errors %}
+          <div class="error">{{ form.titulo.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.tipo.id_for_label }}">Tipo de Evento</label>
+          <select name="{{ form.tipo.name }}" id="{{ form.tipo.id_for_label }}" class="form-control">
+            {% for value, label in form.tipo.field.choices %}
+            <option value="{{ value }}" {% if form.tipo.value == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.prioridad.id_for_label }}">Prioridad</label>
+          <select name="{{ form.prioridad.name }}" id="{{ form.prioridad.id_for_label }}" class="form-control">
+            {% for value, label in form.prioridad.field.choices %}
+            <option value="{{ value }}" {% if form.prioridad.value == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="{{ form.descripcion.id_for_label }}">Descripción</label>
+          <textarea name="{{ form.descripcion.name }}"
+                    id="{{ form.descripcion.id_for_label }}"
+                    class="form-control"
+                    placeholder="Describe tu evento..."
+                    rows="4">{{ form.descripcion.value|default:'' }}</textarea>
+          <small>Opcional - Agrega detalles importantes sobre tu evento</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fechas y horarios -->
+    <div class="field-group">
+      <h3 style="margin: 0 0 20px 0; color: var(--form-primary);">
+        <i class="fas fa-clock"></i> Fechas y Horarios
+      </h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="{{ form.fecha_inicio.id_for_label }}" data-required="*">Fecha de Inicio</label>
+          <input type="date"
+                 name="{{ form.fecha_inicio.name }}"
+                 id="{{ form.fecha_inicio.id_for_label }}"
+                 class="form-control"
+                 value="{{ form.fecha_inicio.value|date:'Y-m-d'|default:'' }}"
+                 required>
+          {% if form.fecha_inicio.errors %}
+          <div class="error">{{ form.fecha_inicio.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.fecha_fin.id_for_label }}">Fecha de Fin</label>
+          <input type="date"
+                 name="{{ form.fecha_fin.name }}"
+                 id="{{ form.fecha_fin.id_for_label }}"
+                 class="form-control"
+                 value="{{ form.fecha_fin.value|date:'Y-m-d'|default:'' }}">
+          <small>Opcional - Solo si el evento dura varios días</small>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.hora_inicio.id_for_label }}">Hora de Inicio</label>
+          <input type="time"
+                 name="{{ form.hora_inicio.name }}"
+                 id="{{ form.hora_inicio.id_for_label }}"
+                 class="form-control"
+                 value="{{ form.hora_inicio.value|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.hora_fin.id_for_label }}">Hora de Fin</label>
+          <input type="time"
+                 name="{{ form.hora_fin.name }}"
+                 id="{{ form.hora_fin.id_for_label }}"
+                 class="form-control"
+                 value="{{ form.hora_fin.value|default:'' }}">
+        </div>
+
+        <div class="form-group full-width">
+          <label class="checkbox-label">
+            <input type="checkbox"
+                   name="{{ form.todo_el_dia.name }}"
+                   id="{{ form.todo_el_dia.id_for_label }}"
+                   {% if form.todo_el_dia.value %}checked{% endif %}>
+            <span class="checkmark"></span>
+            Evento de todo el día
+          </label>
+          <small>Si activas esta opción, se ignorarán las horas de inicio y fin</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuraciones adicionales -->
+    <div class="field-group">
+      <h3 style="margin: 0 0 20px 0; color: var(--form-primary);">
+        <i class="fas fa-cog"></i> Configuraciones Adicionales
+      </h3>
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="{{ form.repeticion.id_for_label }}">Repetición</label>
+          <select name="{{ form.repeticion.name }}" id="{{ form.repeticion.id_for_label }}" class="form-control">
+            {% for value, label in form.repeticion.field.choices %}
+            <option value="{{ value }}" {% if form.repeticion.value == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+          <small>Selecciona cómo quieres que se repita este evento</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" id="submit-btn">
+        <i class="fas fa-save"></i>
+        {{ editing|yesno:'Actualizar Evento,Crear Evento' }}
+      </button>
+      <a href="{% url 'calendario:calendario_principal' %}" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Cancelar
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const todoElDiaCheckbox = document.querySelector('#{{ form.todo_el_dia.id_for_label }}');
+    const horaInicioInput = document.querySelector('#{{ form.hora_inicio.id_for_label }}');
+    const horaFinInput = document.querySelector('#{{ form.hora_fin.id_for_label }}');
+    const fechaInicioInput = document.querySelector('#{{ form.fecha_inicio.id_for_label }}');
+    const fechaFinInput = document.querySelector('#{{ form.fecha_fin.id_for_label }}');
+    const submitBtn = document.querySelector('#submit-btn');
+    const eventForm = document.querySelector('#event-form');
+
+    // Función para manejar el evento de "todo el día"
+    function toggleTimeInputs() {
+      if (todoElDiaCheckbox.checked) {
+        horaInicioInput.disabled = true;
+        horaFinInput.disabled = true;
+        horaInicioInput.classList.add('disabled');
+        horaFinInput.classList.add('disabled');
+        // Limpiar valores cuando se desactiva
+        horaInicioInput.value = '';
+        horaFinInput.value = '';
+      } else {
+        horaInicioInput.disabled = false;
+        horaFinInput.disabled = false;
+        horaInicioInput.classList.remove('disabled');
+        horaFinInput.classList.remove('disabled');
+      }
+    }
+
+    // Validación de fechas
+    function validateDates() {
+      if (fechaInicioInput.value && fechaFinInput.value) {
+        const startDate = new Date(fechaInicioInput.value);
+        const endDate = new Date(fechaFinInput.value);
+
+        if (endDate < startDate) {
+          fechaFinInput.setCustomValidity('La fecha de fin no puede ser anterior a la fecha de inicio');
+          fechaFinInput.classList.add('invalid');
+        } else {
+          fechaFinInput.setCustomValidity('');
+          fechaFinInput.classList.remove('invalid');
+        }
+      }
+    }
+
+    // Auto-completar fecha fin si está vacía
+    fechaInicioInput.addEventListener('change', function() {
+      if (!fechaFinInput.value) {
+        fechaFinInput.value = this.value;
+      }
+      validateDates();
+    });
+
+    fechaFinInput.addEventListener('change', validateDates);
+
+    // Inicializar estado de los campos de tiempo
+    toggleTimeInputs();
+
+    // Escuchar cambios en el checkbox
+    todoElDiaCheckbox.addEventListener('change', toggleTimeInputs);
+
+    // Efecto de loading al enviar el formulario
+    eventForm.addEventListener('submit', function() {
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+    });
+
+    // Validación en tiempo real
+    const inputs = eventForm.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      input.addEventListener('blur', function() {
+        if (this.checkValidity()) {
+          this.classList.add('valid');
+          this.classList.remove('invalid');
+        } else {
+          this.classList.add('invalid');
+          this.classList.remove('valid');
+        }
+      });
+    });
+
+    // Establecer fecha mínima como hoy (solo para creación)
+    {% if not editing %}
+    const today = new Date().toISOString().split('T')[0];
+    fechaInicioInput.min = today;
+    fechaFinInput.min = today;
+    {% endif %}
+
+    // Ajustar altura del textarea automáticamente
+    const descripcionTextarea = document.querySelector('#{{ form.descripcion.id_for_label }}');
+    if (descripcionTextarea) {
+      descripcionTextarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+      });
+
+      // Ajustar altura inicial
+      setTimeout(() => {
+        descripcionTextarea.style.height = 'auto';
+        descripcionTextarea.style.height = (descripcionTextarea.scrollHeight) + 'px';
+      }, 100);
+    }
+
+    // Debug en consola
+    console.log('Modo:', '{{ editing|yesno:"Edición,Creación" }}');
+    console.log('Todo el día inicial:', todoElDiaCheckbox.checked);
+    console.log('Hora inicio inicial:', horaInicioInput.value);
+    console.log('Hora fin inicial:', horaFinInput.value);
+  });
+</script>
+{% endblock %}

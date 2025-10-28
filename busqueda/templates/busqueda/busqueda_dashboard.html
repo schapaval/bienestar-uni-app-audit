@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Universitario - Búsqueda</title>
+    <!-- Reutilizamos estilos base y de perfil -->
+    <link rel="stylesheet" href="{% static 'psicologia/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'perfil/css/perfil_styles.css' %}">
+
+    <!-- NUEVO ESTILO ESPECÍFICO PARA EL DASHBOARD DE BÚSQUEDA -->
+    <link rel="stylesheet" href="{% static 'busqueda/css/busqueda_styles.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+<body>
+
+<header class="header">
+    <!-- Asegúrate de que esta ruta estática sea correcta en tu proyecto -->
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<main class="main-container search-container">
+    <h2 class="section-title busqueda">Centro de Búsqueda y Servicios BU</h2>
+    <p class="section-subtitle">Encuentra actividades, servicios y recursos de Bienestar Universitario.</p>
+
+    <!-- BARRA DE BÚSQUEDA (sin lógica aún) -->
+    <div class="search-bar-wrapper">
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass" style="margin-right: 10px;"></i>
+            <input type="text" placeholder="Busca un deporte, un profesor, un servicio o un torneo...">
+            <button type="submit">Buscar</button>
+        </div>
+    </div>
+
+    <h3 class="content-title" style="color: #5454e9;">Navegación Rápida</h3>
+
+    <!-- CUADROS DE NAVEGACIÓN RÁPIDA -->
+    <div class="quick-nav-grid">
+
+        <!-- 1. Explorar Deportes -->
+        <a href="{% url 'inicio' %}" class="nav-card deportes">
+            <i class="fa-solid fa-volleyball"></i>
+            <h4 class="nav-card-title">Explorar Deportes</h4>
+            <p style="font-size: 0.85em; color: #88898c;">Fútbol, Baloncesto, Natación y más.</p>
+        </a>
+
+
+        <!-- 2. Reservar Cita Psicológica -->
+        <a href="{% url 'psicologia:psicologia_inicio' %}" class="nav-card psicologia">
+            <i class="fa-solid fa-brain"></i>
+            <h4 class="nav-card-title">Reservar Cita Psicológica</h4>
+            <p style="font-size: 0.85em; color: #88898c;">Agenda tu espacio con el área de Psicología.</p>
+        </a>
+
+        <!-- 3. Explorar Torneos Deportivos -->
+        <a href="{% url 'torneoDeportivo:torneo_index' %}" class="nav-card torneos">
+            <i class="fa-solid fa-trophy"></i>
+            <h4 class="nav-card-title">Explorar Torneos Deportivos</h4>
+            <p style="font-size: 0.85em; color: #88898c;">Inscríbete en las competencias interfacultades.</p>
+        </a>
+
+        <!-- 4. Evaluar Servicio -->
+        <a href="{% url 'evaluacion:evaluar' %}" class="nav-card evaluar">
+            <i class="fa-solid fa-star-half-stroke"></i>
+            <h4 class="nav-card-title">Evaluar un Servicio BU</h4>
+            <p style="font-size: 0.85em; color: #88898c;">Déjanos tu opinión y mejora nuestros servicios.</p>
+        </a>
+
+        <!-- 5. Explorar Proyecto Social de BU -->
+        <a href="{% url 'psu:lista_actividades' %}" class="nav-card social">
+            <i class="fa-solid fa-handshake-angle"></i>
+            <h4 class="nav-card-title">Proyecto Social de BU</h4>
+            <p style="font-size: 0.85em; color: #88898c;">Actividades de voluntariado y apoyo comunitario.</p>
+        </a>
+
+        <!-- 6. Explorar Actividades de CADI -->
+        <a href="{% url 'cad:lista_actividades' %}" class="nav-card cadi">
+            <i class="fa-solid fa-book-open"></i>
+            <h4 class="nav-card-title">Actividades de CADI</h4>
+            <p style="font-size: 0.85em; color: #88898c;">Recursos académicos y talleres de aprendizaje.</p>
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

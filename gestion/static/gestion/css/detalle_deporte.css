@@ -1,0 +1,172 @@
+/* Estilos específicos para la página de detalle */
+.detalle-container {
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    margin-bottom: 80px; /* Espacio para el navbar inferior */
+}
+.detalle-header {
+    margin-bottom: 20px;
+}
+.detalle-header h1 {
+    color: #5454e9; /* Azul Icesi */
+    font-size: 2.2rem;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+.banner-detalle {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+.detalle-info p {
+    line-height: 1.6;
+    color: #4A4A4A; /* Un gris oscuro legible */
+    margin-bottom: 25px;
+}
+
+/* Sección de Horarios */
+.horarios-section h2 {
+    font-size: 1.5rem;
+    color: #333;
+    border-bottom: 2px solid #cecfd4; /* Gris 2 */
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+/* Estilos de las Tarjetas de Horario */
+.horario-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Espacio entre tarjetas */
+}
+.horario-card {
+    background: #ffffff; /* Blanco */
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column; /* Apilado en móvil */
+    gap: 10px;
+    border-left: 5px solid #5454e9; /* Barra de color Azul Icesi */
+}
+
+/* Detalles del Horario (Día, Hora, Profesor, Espacio) */
+.horario-details {
+    flex-grow: 1; /* Ocupa el espacio restante */
+}
+.horario-main {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.dia-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #5454e9; /* Azul Icesi */
+    margin-right: 15px;
+}
+.horario-time {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #333;
+}
+.horario-meta p {
+    margin: 4px 0;
+    font-size: 0.9rem;
+    color: #88898c; /* Gris 1 */
+}
+.horario-meta strong {
+    color: #333;
+    font-weight: 600;
+}
+
+/* Contenedor de Acciones (Botones) */
+.horario-actions {
+    display: flex;
+    justify-content: flex-end; /* Alinear a la derecha en desktop */
+    gap: 10px;
+}
+.btn-action {
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition: background-color 0.2s ease;
+}
+
+/* Estilo del Botón de Inscripción */
+.btn-inscripcion-horario {
+    background-color: #5454e9; /* Azul Icesi */
+    color: #ffffff; /* Blanco */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.btn-inscripcion-horario:hover {
+    background-color: #4040d8; /* Tono más oscuro de Azul Icesi */
+}
+
+/* Estilo del Botón de Evaluación/Opinión (futuro) */
+.btn-evaluar {
+    background-color: #cecfd4; /* Gris 2 */
+    color: #333;
+}
+.btn-evaluar:hover {
+    background-color: #88898c; /* Gris 1 */
+}
+
+/* Estilo para cuando no hay horarios (Alerta/Advertencia) */
+.no-horarios {
+    padding: 20px;
+    text-align: center;
+    background-color: #fff8e8; /* Fondo suave basado en Amarillo Icesi */
+    color: #e9683b; /* Naranja Icesi */
+    border-radius: 8px;
+    border: 1px solid #e4eb60; /* Borde Amarillo Icesi */
+    font-weight: 500;
+}
+
+/* Responsive para dispositivos grandes (Desktop/Tablet) */
+@media (min-width: 600px) {
+    .horario-card {
+        flex-direction: row; /* Layout horizontal */
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px;
+    }
+    .horario-details {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .horario-main {
+        margin-bottom: 0;
+    }
+    .horario-meta {
+        display: flex;
+        gap: 20px;
+    }
+    .horario-meta p {
+        margin: 0;
+    }
+    .horario-actions {
+        /* Los botones se mantienen a la derecha */
+        flex-shrink: 0; /* No se encogen */
+    }
+}
+
+/* Responsive para dispositivos muy grandes (Opcional, si quieres columnas) */
+/*
+@media (min-width: 900px) {
+    .horario-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+*/

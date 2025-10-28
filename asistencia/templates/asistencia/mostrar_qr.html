@@ -1,0 +1,271 @@
+<!-- asistencia/templates/asistencia/mostrar_qr.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Código QR Generado - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+  .qr-display-container {
+    max-width: 600px;
+    margin: 20px auto 80px auto;
+    padding: 0 15px;
+    text-align: center;
+  }
+
+  .qr-card {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+    border-bottom: 5px solid #4cb979;
+  }
+
+  .qr-code-container {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: 2px dashed #cecfd4;
+    margin: 30px 0;
+    display: inline-block;
+  }
+
+  .qr-url {
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    word-break: break-all;
+    font-family: monospace;
+    font-size: 0.9rem;
+    border: 1px solid #e5e7eb;
+  }
+
+  .qr-info {
+    text-align: left;
+    background: #f0f2ff;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 25px 0;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .info-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: #5454e9;
+  }
+
+  .info-value {
+    color: #333;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 12px 25px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: #5454e9;
+    color: white;
+  }
+
+  .btn-secondary {
+    background: #cecfd4;
+    color: #333;
+  }
+
+  .btn-success {
+    background: #4cb979;
+    color: white;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  .expiration-warning {
+    background: #fff9e6;
+    border: 1px solid #e4eb60;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    color: #a0a02d;
+  }
+
+  @media (max-width: 768px) {
+    .action-buttons {
+      flex-direction: column;
+    }
+
+    .qr-code-container {
+      padding: 20px;
+    }
+  }
+</style>
+
+<div class="qr-display-container">
+
+  <!-- Header -->
+  <div style="margin-bottom: 30px;">
+    <a href="{% url 'asistencia:generar_qr' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 20px;">
+      <i class="fa-solid fa-arrow-left"></i>
+      Generar Otro QR
+    </a>
+    <h2 style="color: #5454e9; margin: 0;">
+      <i class="fa-solid fa-check-circle"></i>
+      Código QR Generado
+    </h2>
+    <p style="color: #88898c;">Comparte este código con los estudiantes</p>
+  </div>
+
+  <!-- Tarjeta del QR -->
+  <div class="qr-card">
+    <div style="color: #4cb979; font-size: 4rem; margin-bottom: 20px;">
+      <i class="fa-solid fa-qrcode"></i>
+    </div>
+
+    <h3 style="color: #5454e9; margin-bottom: 10px;">Código QR Activo</h3>
+    <p style="color: #88898c; margin-bottom: 30px;">Los estudiantes pueden escanear este código para registrar asistencia</p>
+
+    <!-- Contenedor del QR (placeholder) -->
+    <div class="qr-code-container">
+      <div style="font-size: 5rem; color: #5454e9; margin-bottom: 20px;">
+        <i class="fa-solid fa-qrcode"></i>
+      </div>
+      <p style="color: #88898c; font-size: 0.9rem; margin: 0;">
+        Código: <strong>{{ qr_session.codigo_qr }}</strong>
+      </p>
+    </div>
+
+    <!-- URL del QR -->
+    <div class="qr-url">
+      <strong>URL para escanear:</strong><br>
+      {{ qr_url }}
+    </div>
+
+    <!-- Información de la sesión -->
+    <div class="qr-info">
+      <div class="info-item">
+        <span class="info-label">Tipo de Actividad:</span>
+        <span class="info-value" style="text-transform: capitalize;">{{ qr_session.actividad_tipo }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">ID de Actividad:</span>
+        <span class="info-value">{{ qr_session.actividad_id }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Expira en:</span>
+        <span class="info-value">{{ qr_session.duracion_minutos }} minutos</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Creado por:</span>
+        <span class="info-value">{{ qr_session.colaborador.get_full_name|default:qr_session.colaborador.username }}</span>
+      </div>
+    </div>
+
+    <!-- Advertencia de expiración -->
+    <div class="expiration-warning">
+      <i class="fa-solid fa-clock"></i>
+      <strong>Este código QR expirará automáticamente</strong> después de {{ qr_session.duracion_minutos }} minutos
+    </div>
+  </div>
+
+  <!-- Botones de acción -->
+  <div class="action-buttons">
+    <a href="{% url 'asistencia:generar_qr' %}" class="btn btn-secondary">
+      <i class="fa-solid fa-plus"></i>
+      Nuevo QR
+    </a>
+    <a href="{% url 'asistencia:dashboard' %}" class="btn btn-secondary">
+      <i class="fa-solid fa-chart-bar"></i>
+      Volver al Dashboard
+    </a>
+    <button onclick="copiarURL()" class="btn btn-primary">
+      <i class="fa-solid fa-copy"></i>
+      Copiar URL
+    </button>
+  </div>
+
+  <!-- Instrucciones -->
+  <div style="background: #f8fafc; padding: 25px; border-radius: 12px; margin-top: 30px; text-align: left;">
+    <h4 style="color: #5454e9; margin-top: 0;">
+      <i class="fa-solid fa-mobile-screen"></i>
+      Instrucciones para estudiantes
+    </h4>
+    <ol style="color: #666; margin: 15px 0 0 0; padding-left: 20px;">
+      <li>Abre la cámara de tu teléfono o una app de escáner QR</li>
+      <li>Escanea el código QR mostrado arriba</li>
+      <li>Serás redirigido a una página de confirmación</li>
+      <li>Tu asistencia se registrará automáticamente como "Presente"</li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+  function copiarURL() {
+    const url = '{{ qr_url }}';
+    navigator.clipboard.writeText(url).then(function() {
+      alert('URL copiada al portapapeles: ' + url);
+    }, function(err) {
+      console.error('Error al copiar: ', err);
+      // Fallback para navegadores antiguos
+      const textArea = document.createElement('textarea');
+      textArea.value = url;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      alert('URL copiada al portapapeles');
+    });
+  }
+
+  // Actualizar el tiempo restante cada minuto
+  let tiempoRestante = {{ qr_session.duracion_minutos }} * 60;
+
+  function actualizarTiempo() {
+    tiempoRestante--;
+    if (tiempoRestante <= 0) {
+      document.querySelector('.expiration-warning').innerHTML =
+              '<i class="fa-solid fa-exclamation-triangle"></i> <strong>Este código QR ha expirado</strong>';
+      return;
+    }
+
+    const minutos = Math.floor(tiempoRestante / 60);
+    const segundos = tiempoRestante % 60;
+    document.querySelector('.expiration-warning').innerHTML =
+            `<i class="fa-solid fa-clock"></i> <strong>Expira en:</strong> ${minutos}:${segundos.toString().padStart(2, '0')}`;
+  }
+
+  setInterval(actualizarTiempo, 1000);
+</script>
+{% endblock %}

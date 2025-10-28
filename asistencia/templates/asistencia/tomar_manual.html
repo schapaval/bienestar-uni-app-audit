@@ -1,0 +1,561 @@
+<!-- asistencia/templates/asistencia/tomar_manual.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Registro Manual - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+  /* ESTILOS EMBEBIDOS PARA TOMAR ASISTENCIA MANUAL */
+  .asistencia-container {
+    max-width: 900px;
+    margin: 20px auto 80px auto;
+    padding: 0 15px;
+  }
+
+  .asistencia-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .section-title.asistencia {
+    margin-top: 0;
+    color: #5454e9;
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .section-subtitle.asistencia {
+    color: #88898c;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+  }
+
+  /* FORMULARIO DE BÚSQUEDA */
+  .search-form-container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+    margin-bottom: 40px;
+    border-bottom: 5px solid #5454e9;
+  }
+
+  .form-group {
+    margin-bottom: 25px;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #5454e9;
+    font-size: 1.1rem;
+  }
+
+  .search-input-group {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 15px 20px;
+    border: 2px solid #cecfd4;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: #5454e9;
+    box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+  }
+
+  .search-button {
+    padding: 15px 25px;
+    background-color: #5454e9;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-button:hover {
+    background-color: #4545d9;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(84, 84, 233, 0.3);
+  }
+
+  /* MENSAJES DE ERROR */
+  .error-message {
+    background-color: #fbede5;
+    color: #e9683b;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    border-left: 4px solid #e9683b;
+  }
+
+  .error-message i {
+    margin-right: 8px;
+  }
+
+  /* INFORMACIÓN DEL ESTUDIANTE */
+  .student-info-card {
+    background: linear-gradient(135deg, #f0f2ff 0%, #f8f9ff 100%);
+    padding: 25px;
+    border-radius: 15px;
+    border: 2px solid #5454e9;
+    margin-bottom: 30px;
+  }
+
+  .student-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .student-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5454e9 0%, #865cf0 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .student-details h3 {
+    margin: 0;
+    color: #5454e9;
+    font-size: 1.3rem;
+  }
+
+  .student-details p {
+    margin: 5px 0 0 0;
+    color: #88898c;
+  }
+
+  .student-activities {
+    margin-top: 15px;
+  }
+
+  .activities-title {
+    font-weight: 600;
+    color: #5454e9;
+    margin-bottom: 10px;
+  }
+
+  .activities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .activity-item {
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #4cb979;
+    transition: all 0.3s ease;
+  }
+
+  .activity-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .activity-header {
+    display: flex;
+    justify-content: between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .activity-name {
+    font-weight: 600;
+    color: #5454e9;
+    margin: 0;
+    flex: 1;
+  }
+
+  .activity-id {
+    background: #5454e9;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .activity-details {
+    font-size: 0.85rem;
+    color: #88898c;
+    margin: 5px 0;
+  }
+
+  .activity-type {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+
+  .type-deporte { background: rgba(84, 84, 233, 0.1); color: #5454e9; }
+  .type-psu { background: rgba(233, 104, 59, 0.1); color: #e9683b; }
+  .type-cad { background: rgba(134, 92, 240, 0.1); color: #865cf0; }
+
+  /* FORMULARIO DE ASISTENCIA */
+  .attendance-form-container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+    border-bottom: 5px solid #4cb979;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .form-select {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #cecfd4;
+    border-radius: 12px;
+    font-size: 1rem;
+    background-color: white;
+    transition: border-color 0.3s ease;
+  }
+
+  .form-select:focus {
+    outline: none;
+    border-color: #5454e9;
+    box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+  }
+
+  .form-textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #cecfd4;
+    border-radius: 12px;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 100px;
+    transition: border-color 0.3s ease;
+    grid-column: 1 / -1;
+  }
+
+  .form-textarea:focus {
+    outline: none;
+    border-color: #5454e9;
+    box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+  }
+
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  .btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background-color: #5454e9;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: #4545d9;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background-color: #cecfd4;
+    color: #333;
+  }
+
+  .btn-secondary:hover {
+    background-color: #b8b9c0;
+    transform: translateY(-2px);
+  }
+
+  /* SUGERENCIA DE ID */
+  .id-suggestion {
+    background: #f0f2ff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+    border-left: 4px solid #5454e9;
+  }
+
+  .id-suggestion p {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    color: #5454e9;
+  }
+
+  .suggested-id {
+    background: #5454e9;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-block;
+  }
+
+  .suggested-id:hover {
+    background: #4545d9;
+    transform: scale(1.05);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .search-input-group {
+      flex-direction: column;
+    }
+
+    .form-actions {
+      flex-direction: column;
+    }
+
+    .activity-header {
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+</style>
+
+<div class="asistencia-container">
+
+  <!-- Header -->
+  <div class="asistencia-header">
+    <a href="{% url 'asistencia:dashboard' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 20px;">
+      <i class="fa-solid fa-arrow-left"></i>
+      Volver al Dashboard
+    </a>
+    <h2 class="section-title asistencia">
+      <i class="fa-solid fa-user-plus"></i>
+      Registro Manual de Asistencia
+    </h2>
+    <p class="section-subtitle asistencia">Busca estudiantes por username y registra su asistencia</p>
+  </div>
+
+  <!-- Formulario de Búsqueda -->
+  <div class="search-form-container">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          Buscar Estudiante por Username
+        </label>
+        <div class="search-input-group">
+          <input type="text"
+                 name="username"
+                 class="search-input"
+                 placeholder="Ingresa el username del estudiante..."
+                 value="{{ form.username.value|default:'' }}"
+                 required>
+          <button type="submit" class="search-button">
+            <i class="fa-solid fa-search"></i>
+            Buscar
+          </button>
+        </div>
+        {% if form.errors %}
+        <div class="error-message">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          {{ form.errors.username.0 }}
+        </div>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Información del Estudiante (si se encontró) -->
+  {% if estudiante %}
+  <div class="student-info-card">
+    <div class="student-header">
+      <div class="student-avatar">
+        {{ estudiante.username|slice:":2"|upper }}
+      </div>
+      <div class="student-details">
+        <h3>{{ estudiante.get_full_name|default:estudiante.username }}</h3>
+        <p><strong>Username:</strong> {{ estudiante.username }} | <strong>Email:</strong> {{ estudiante.email }}</p>
+        {% if perfil_estudiante %}
+        <p><strong>Carrera:</strong> {{ perfil_estudiante.career }} | <strong>Semestre:</strong> {{ perfil_estudiante.semester }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Actividades del Estudiante -->
+    {% if actividades %}
+    <div class="student-activities">
+      <h4 class="activities-title">
+        <i class="fa-solid fa-list-check"></i>
+        Actividades Inscritas ({{ actividades|length }})
+      </h4>
+      <div class="activities-list">
+        {% for actividad in actividades %}
+        <div class="activity-item">
+          <div class="activity-header">
+            <h4 class="activity-name">{{ actividad.nombre }}</h4>
+            <span class="activity-id">ID: {{ actividad.id }}</span>
+          </div>
+          <div class="activity-details">
+            {{ actividad.detalles }}
+          </div>
+          <span class="activity-type type-{{ actividad.tipo }}">
+                        {{ actividad.tipo|upper }}
+                    </span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Sugerencia para el formulario -->
+      <div class="id-suggestion">
+        <p><i class="fa-solid fa-lightbulb"></i> <strong>Sugerencia:</strong> Puedes usar los IDs mostrados arriba en el formulario de asistencia.</p>
+        <p style="font-size: 0.85rem; margin: 5px 0 0 0;">
+          Ejemplo: Para la actividad con ID <span class="suggested-id" onclick="document.querySelector('input[name=\'actividad_id\']').value='{{ actividades.0.id }}'">{{ actividades.0.id }}</span>,
+          usa tipo "<span class="suggested-id" onclick="document.querySelector('select[name=\'actividad_tipo\']').value='{{ actividades.0.tipo }}'">{{ actividades.0.tipo }}</span>"
+          y nombre "<span style="background: #e4eb60; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{ actividades.0.nombre }}</span>"
+        </p>
+      </div>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 20px; color: #88898c;">
+      <i class="fa-solid fa-info-circle" style="font-size: 1.5em; margin-bottom: 10px;"></i>
+      <p>El estudiante no está inscrito en ninguna actividad actualmente.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Formulario de Registro de Asistencia -->
+  <div class="attendance-form-container">
+    <h3 style="color: #5454e9; margin-top: 0;">
+      <i class="fa-solid fa-clipboard-check"></i>
+      Registrar Asistencia
+    </h3>
+
+    <form method="post" action="{% url 'asistencia:registrar_estudiante' estudiante.username %}">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Tipo de Actividad</label>
+          <select name="actividad_tipo" class="form-select" required>
+            <option value="">Seleccionar tipo...</option>
+            <option value="deporte">Deporte</option>
+            <option value="psu">Proyecto Social (PSU)</option>
+            <option value="cad">Centro Artístico (CAD)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ID de Actividad</label>
+          <input type="number" name="actividad_id" class="form-select" placeholder="ID de la actividad" required>
+          <small style="color: #88898c; font-size: 0.8rem;">Usa el ID de la lista de actividades arriba</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nombre de la Actividad</label>
+          <input type="text" name="actividad_nombre" class="form-select" placeholder="Nombre de la actividad" required>
+          <small style="color: #88898c; font-size: 0.8rem;">Ej: Fútbol - Lunes 14:00</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Estado de Asistencia</label>
+          <select name="estado" class="form-select" required>
+            <option value="presente">✅ Presente</option>
+            <option value="ausente">❌ Ausente</option>
+            <option value="justificado">🟡 Justificado</option>
+            <option value="tardanza">⏰ Tardanza</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observaciones</label>
+          <textarea name="observaciones" class="form-textarea" placeholder="Observaciones adicionales..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{% url 'asistencia:tomar_manual' %}" class="btn btn-secondary">
+          <i class="fa-solid fa-rotate-left"></i>
+          Buscar Otro
+        </a>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Registrar Asistencia
+        </button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+  // Función para autocompletar el formulario cuando se hace clic en una actividad
+  function autocompletarFormulario(tipo, id, nombre) {
+    document.querySelector('select[name="actividad_tipo"]').value = tipo;
+    document.querySelector('input[name="actividad_id"]').value = id;
+    document.querySelector('input[name="actividad_nombre"]').value = nombre;
+
+    // Hacer scroll al formulario
+    document.querySelector('.attendance-form-container').scrollIntoView({
+      behavior: 'smooth'
+    });
+  }
+
+  // Agregar event listeners a las actividades
+  document.addEventListener('DOMContentLoaded', function() {
+    const actividades = document.querySelectorAll('.activity-item');
+    actividades.forEach(actividad => {
+      actividad.style.cursor = 'pointer';
+      actividad.addEventListener('click', function() {
+        const tipo = this.querySelector('.activity-type').classList[1].replace('type-', '');
+        const id = this.querySelector('.activity-id').textContent.replace('ID: ', '');
+        const nombre = this.querySelector('.activity-name').textContent;
+        autocompletarFormulario(tipo, id, nombre);
+      });
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,206 @@
+<!-- analitica/templates/analitica/dashboard_popularidad.html -->
+{% extends 'analitica/base_analitica.html' %}
+{% load static %}
+
+{% block title %}Análisis de Popularidad - Bienestar ICESI{% endblock %}
+
+{% block content %}
+<div class="analitica-container">
+
+    <!-- Header -->
+    <div style="text-align: center; margin-bottom: 40px;">
+        <a href="{% url 'analitica:dashboard_popularidad' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 20px;">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver al Perfil
+        </a>
+        <h2 style="color: #5454e9; margin: 0;">
+            <i class="fa-solid fa-chart-line"></i>
+            Análisis de Popularidad
+        </h2>
+        <p style="color: #88898c;">Descubre las actividades más populares entre los estudiantes</p>
+
+        <!-- Botón para vista completa -->
+        <a href="{% url 'analitica:dashboard_completo' %}" style="display: inline-flex; align-items: center; gap: 8px; background: #865cf0; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; margin-top: 15px;">
+            <i class="fa-solid fa-chart-bar"></i>
+            Ver Análisis Completo (Más y Menos Populares)
+        </a>
+    </div>
+
+    <!-- Estadísticas Generales -->
+    <div class="stats-header">
+        <div class="stat-card">
+            <h3 class="stat-number">{{ stats_generales.total_deportes }}</h3>
+            <p class="stat-label">Deportes Analizados</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="stat-number">{{ stats_generales.total_psu }}</h3>
+            <p class="stat-label">Actividades PSU</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="stat-number">{{ stats_generales.total_cad }}</h3>
+            <p class="stat-label">Actividades CAD</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="stat-number">{{ stats_generales.max_inscritos }}</h3>
+            <p class="stat-label">Máx. Inscritos</p>
+        </div>
+    </div>
+
+    <!-- Categorías -->
+    <div class="categorias-grid">
+
+        <!-- Deportes -->
+        <div class="categoria-card">
+            <div class="categoria-header">
+                <h3 class="categoria-title">
+                    <i class="fa-solid fa-futbol"></i>
+                    Deportes Populares
+                </h3>
+                <a href="{% url 'analitica:reporte_detallado' 'deporte' %}" class="ver-todo-btn">
+                    Ver Todos <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="actividades-list">
+                {% if top_deportes %}
+                {% for deporte in top_deportes %}
+                <div class="actividad-item">
+                    <img src="{% static deporte.imagen_url %}" alt="{{ deporte.nombre }}" class="actividad-imagen" onerror="this.src='{% static 'deportes/img/default-sport.png' %}'">
+                    <div class="actividad-info">
+                        <h4 class="actividad-nombre">{{ deporte.nombre }}</h4>
+                        <p class="actividad-meta">
+                            <span class="badge badge-deporte">Deporte</span>
+                            {% if deporte.horarios %}
+                            {{ deporte.horarios.0.dia }} {{ deporte.horarios.0.horario }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="actividad-stats">
+                        <h4 class="inscritos-count">{{ deporte.total_inscritos }}</h4>
+                        <p class="inscritos-label">Inscritos</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-baseball" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <p>No hay datos de deportes</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- PSU -->
+        <div class="categoria-card">
+            <div class="categoria-header" style="background: #e9683b;">
+                <h3 class="categoria-title">
+                    <i class="fa-solid fa-hands-helping"></i>
+                    PSU Populares
+                </h3>
+                <a href="{% url 'analitica:reporte_detallado' 'psu' %}" class="ver-todo-btn">
+                    Ver Todos <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="actividades-list">
+                {% if top_psu %}
+                {% for actividad in top_psu %}
+                <div class="actividad-item">
+                    <img src="{% static actividad.imagen_url %}" alt="{{ actividad.nombre }}" class="actividad-imagen" onerror="this.src='{% static 'psu/img/default_psu.png' %}'">
+                    <div class="actividad-info">
+                        <h4 class="actividad-nombre">{{ actividad.nombre }}</h4>
+                        <p class="actividad-meta">
+                            <span class="badge badge-psu">PSU</span>
+                            {{ actividad.fecha|date:"d/m/Y" }}
+                            {% if actividad.cupo_maximo > 0 %}
+                            • {{ actividad.porcentaje_ocupacion }}% ocupado
+                            {% endif %}
+                        </p>
+                        {% if actividad.cupo_maximo > 0 %}
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ actividad.porcentaje_ocupacion }}%"></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="actividad-stats">
+                        <h4 class="inscritos-count">{{ actividad.total_inscritos }}</h4>
+                        <p class="inscritos-label">Inscritos</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-hands-helping" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <p>No hay datos de PSU</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- CAD -->
+        <div class="categoria-card">
+            <div class="categoria-header" style="background: #865cf0;">
+                <h3 class="categoria-title">
+                    <i class="fa-solid fa-palette"></i>
+                    CAD Populares
+                </h3>
+                <a href="{% url 'analitica:reporte_detallado' 'cad' %}" class="ver-todo-btn">
+                    Ver Todos <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="actividades-list">
+                {% if top_cad %}
+                {% for actividad in top_cad %}
+                <div class="actividad-item">
+                    <img src="{% static actividad.imagen_url %}" alt="{{ actividad.nombre }}" class="actividad-imagen" onerror="this.src='{% static 'cad/img/default_cad.png' %}'">
+                    <div class="actividad-info">
+                        <h4 class="actividad-nombre">{{ actividad.nombre }}</h4>
+                        <p class="actividad-meta">
+                            <span class="badge badge-cad">CAD</span>
+                            <span class="badge {% if actividad.tipo_actividad == 'Artistica' %}badge-artistica{% else %}badge-deportiva{% endif %}">
+                                    {{ actividad.tipo_actividad }}
+                                </span>
+                            {% if actividad.horarios %}
+                            {{ actividad.horarios.0.dia }} {{ actividad.horarios.0.horario }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="actividad-stats">
+                        <h4 class="inscritos-count">{{ actividad.total_inscritos }}</h4>
+                        <p class="inscritos-label">Inscritos</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-palette" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <p>No hay datos de CAD</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Información Adicional -->
+    <div style="background: #f8fafc; padding: 25px; border-radius: 12px; margin-top: 30px;">
+        <h4 style="color: #5454e9; margin-top: 0;">
+            <i class="fa-solid fa-lightbulb"></i>
+            Cómo usar esta información
+        </h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px;">
+            <div>
+                <h5 style="color: #5454e9; margin-bottom: 8px;">📈 Identificar tendencias</h5>
+                <p style="color: #666; margin: 0; font-size: 0.9rem;">Descubre qué tipos de actividades son más demandadas por los estudiantes.</p>
+            </div>
+            <div>
+                <h5 style="color: #5454e9; margin-bottom: 8px;">🎯 Optimizar recursos</h5>
+                <p style="color: #666; margin: 0; font-size: 0.9rem;">Asigna más recursos a las actividades populares y reevalúa las menos populares.</p>
+            </div>
+            <div>
+                <h5 style="color: #5454e9; margin-bottom: 8px;">📊 Planificación futura</h5>
+                <p style="color: #666; margin: 0; font-size: 0.9rem;">Usa estos datos para planificar nuevas actividades y horarios.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,304 @@
+<!-- asistencia/templates/asistencia/registrar_estudiante.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Registrar Asistencia - {{ estudiante.username }}{% endblock %}
+
+{% block content %}
+<style>
+    .registro-container {
+        max-width: 800px;
+        margin: 20px auto 80px auto;
+        padding: 0 15px;
+    }
+
+    .student-summary {
+        background: linear-gradient(135deg, #f0f2ff 0%, #f8f9ff 100%);
+        padding: 25px;
+        border-radius: 15px;
+        border: 2px solid #5454e9;
+        margin-bottom: 30px;
+    }
+
+    .student-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .student-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5454e9 0%, #865cf0 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+
+    .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        border-bottom: 5px solid #4cb979;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #5454e9;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #cecfd4;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #5454e9;
+        box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #5454e9;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #cecfd4;
+        color: #333;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .error-message {
+        background: #fbede5;
+        color: #e9683b;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-top: 10px;
+        border-left: 4px solid #e9683b;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="registro-container">
+
+    <!-- Header -->
+    <div style="text-align: center; margin-bottom: 40px;">
+        <a href="{% url 'asistencia:tomar_manual' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none; margin-bottom: 20px;">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver a Búsqueda
+        </a>
+        <h2 style="color: #5454e9; margin: 0;">
+            <i class="fa-solid fa-user-check"></i>
+            Registrar Asistencia
+        </h2>
+        <p style="color: #88898c;">Completa el formulario para registrar la asistencia</p>
+    </div>
+
+    <!-- Resumen del Estudiante -->
+    <div class="student-summary">
+        <div class="student-header">
+            <div class="student-avatar">
+                {{ estudiante.username|slice:":2"|upper }}
+            </div>
+            <div>
+                <h3 style="margin: 0; color: #5454e9;">{{ estudiante.get_full_name|default:estudiante.username }}</h3>
+                <p style="margin: 5px 0 0 0; color: #88898c;">
+                    <strong>Username:</strong> {{ estudiante.username }} |
+                    <strong>Email:</strong> {{ estudiante.email }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Asistencia -->
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <!-- Tipo de Actividad -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fa-solid fa-tag"></i>
+                        Tipo de Actividad
+                    </label>
+                    <select name="actividad_tipo" class="form-control" required>
+                        <option value="">Seleccionar tipo...</option>
+                        <option value="deporte" {% if form.actividad_tipo.value == 'deporte' %}selected{% endif %}>Deporte</option>
+                        <option value="psu" {% if form.actividad_tipo.value == 'psu' %}selected{% endif %}>Proyecto Social (PSU)</option>
+                        <option value="cad" {% if form.actividad_tipo.value == 'cad' %}selected{% endif %}>Centro Artístico (CAD)</option>
+                    </select>
+                    {% if form.actividad_tipo.errors %}
+                    <div class="error-message">
+                        {{ form.actividad_tipo.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ID de Actividad -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fa-solid fa-hashtag"></i>
+                        ID de Actividad
+                    </label>
+                    <input type="number"
+                           name="actividad_id"
+                           class="form-control"
+                           placeholder="Ej: 123"
+                           value="{{ form.actividad_id.value|default:'' }}"
+                           required>
+                    <small style="color: #88898c; font-size: 0.8rem;">
+                        Usa el ID de la actividad (ver lista arriba)
+                    </small>
+                    {% if form.actividad_id.errors %}
+                    <div class="error-message">
+                        {{ form.actividad_id.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Nombre de Actividad -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">
+                        <i class="fa-solid fa-signature"></i>
+                        Nombre de la Actividad
+                    </label>
+                    <input type="text"
+                           name="actividad_nombre"
+                           class="form-control"
+                           placeholder="Ej: Fútbol - Lunes 14:00"
+                           value="{{ form.actividad_nombre.value|default:'' }}"
+                           required>
+                    {% if form.actividad_nombre.errors %}
+                    <div class="error-message">
+                        {{ form.actividad_nombre.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Estado de Asistencia -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        Estado de Asistencia
+                    </label>
+                    <select name="estado" class="form-control" required>
+                        <option value="">Seleccionar estado...</option>
+                        <option value="presente" {% if form.estado.value == 'presente' %}selected{% endif %}>✅ Presente</option>
+                        <option value="ausente" {% if form.estado.value == 'ausente' %}selected{% endif %}>❌ Ausente</option>
+                        <option value="justificado" {% if form.estado.value == 'justificado' %}selected{% endif %}>🟡 Justificado</option>
+                        <option value="tardanza" {% if form.estado.value == 'tardanza' %}selected{% endif %}>⏰ Tardanza</option>
+                    </select>
+                    {% if form.estado.errors %}
+                    <div class="error-message">
+                        {{ form.estado.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Campo oculto para el estudiante -->
+                <input type="hidden" name="estudiante" value="{{ estudiante.id }}">
+
+                <!-- Observaciones -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">
+                        <i class="fa-solid fa-comment"></i>
+                        Observaciones (Opcional)
+                    </label>
+                    <textarea name="observaciones"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Observaciones adicionales...">{{ form.observaciones.value|default:'' }}</textarea>
+                    {% if form.observaciones.errors %}
+                    <div class="error-message">
+                        {{ form.observaciones.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'asistencia:tomar_manual' %}" class="btn btn-secondary">
+                    <i class="fa-solid fa-times"></i>
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Registrar Asistencia
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Información de ayuda -->
+    <div style="background: #f0f2ff; padding: 20px; border-radius: 12px; margin-top: 30px;">
+        <h4 style="color: #5454e9; margin-top: 0;">
+            <i class="fa-solid fa-circle-info"></i>
+            Información Importante
+        </h4>
+        <ul style="color: #666; margin: 0; padding-left: 20px;">
+            <li>Asegúrate de que el ID de actividad coincida con la actividad real</li>
+            <li>Verifica que el tipo de actividad sea correcto</li>
+            <li>Las observaciones son opcionales pero recomendadas para casos especiales</li>
+            <li>La fecha y hora se registrarán automáticamente</li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}

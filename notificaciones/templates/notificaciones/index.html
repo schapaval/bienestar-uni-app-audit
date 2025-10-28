@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+ <meta charset="UTF-8">
+  <title>Notificaciones</title>
+  {% load static %} 
+    <link rel="stylesheet" href="{% static 'notificaciones/style.css' %}">
+</head>
+
+<body>
+    
+    <header class="header">
+    <img src="{% static 'psicologia/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+  </header>
+
+    <div class="container">
+       
+            <div class="header-left">
+                <div class="notification-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h1>Notificaciones</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="mark-all-read">
+                    <i class="fas fa-check-double"></i> Marcar todas como leídas
+                </button>
+            </div>
+       
+        
+        <div class="notification-stats">
+            <div class="stat">
+                <span class="stat-count" id="unread-count">{{ unread_count }}</span>
+                <span class="stat-label">No leídas</span>
+            </div>
+            <div class="stat">
+                <span class="stat-count" id="total-count">{{ total_count }}</span>
+                <span class="stat-label">Totales</span>
+            </div>
+            <div class="stat">
+                <span class="stat-count" id="today-events">{{ today_events }}</span>
+                <span class="stat-label">Eventos hoy</span>
+            </div>
+        </div>
+        
+        <div class="notification-filters">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="unread">No leídas</button>
+            <button class="filter-btn" data-filter="event">Eventos</button>
+            <button class="filter-btn" data-filter="reminder">Recordatorios</button>
+        </div>
+        
+        <div class="notification-list">
+            {% for notification in notifications %}
+            <div class="notification-item {% if not notification.read %}unread{% endif %}" 
+                 data-type="{{ notification.type }}" 
+                 data-id="{{ notification.id }}">
+                <div class="notification-icon-small" data-color="{{ notification.color|default:'#ccc' }}">
+                    <i class="{{ notification.icon }}"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">
+                        <span class="event-type type-{{ notification.type }}">
+                            {{ notification.get_type_display }}
+                        </span>
+                        {{ notification.title }}
+                    </div>
+                    <div class="notification-message">
+                        {{ notification.mensaje|linebreaks }}
+                    </div>
+                    <div class="notification-meta">
+                        <span><i class="far fa-clock"></i> {{ notification.timestamp|date:"d M, H:i" }}</span>
+                        {% if notification.location %}
+                        <span><i class="fas fa-map-marker-alt"></i> {{ notification.location }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="notification-actions">
+                    <button class="action-btn toggle-read" title="{% if notification.read %}Marcar como no leída{% else %}Marcar como leída{% endif %}">
+                        <i class="{% if notification.read %}fas fa-circle{% else %}far fa-circle{% endif %}"></i>
+                    </button>
+                    <button class="action-btn delete-btn" title="Eliminar">
+                        <i class="far fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-bell-slash"></i>
+                <h3>No hay notificaciones</h3>
+                <p>No tienes notificaciones en este momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // CSRF Token para las peticiones AJAX
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        // Aplicar colores a los íconos desde el atributo data-color (evita dejar variables de plantilla dentro de bloques CSS)
+        document.querySelectorAll('.notification-icon-small').forEach(el => {
+            const color = el.getAttribute('data-color');
+            if (color) {
+                el.style.backgroundColor = color;
+            }
+        });
+
+        // Funcionalidad para los filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                filterNotifications(filter);
+            });
+        });
+        
+        // Funcionalidad para marcar notificaciones como leídas
+        document.querySelectorAll('.toggle-read').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const item = this.closest('.notification-item');
+                const notificationId = item.getAttribute('data-id');
+                const icon = this.querySelector('i');
+                
+                if (icon.classList.contains('far')) {
+                    // Marcar como leída
+                    markAsRead(notificationId, true);
+                    icon.classList.remove('far', 'fa-circle');
+                    icon.classList.add('fas', 'fa-circle');
+                    item.classList.remove('unread');
+                    updateStats(-1, 0, 0);
+                } else {
+                    // Marcar como no leída
+                    markAsRead(notificationId, false);
+                    icon.classList.remove('fas', 'fa-circle');
+                    icon.classList.add('far', 'fa-circle');
+                    item.classList.add('unread');
+                    updateStats(1, 0, 0);
+                }
+            });
+        });
+        
+        // Funcionalidad para el botón "Marcar todas como leídas"
+        document.getElementById('mark-all-read').addEventListener('click', function() {
+            const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+            markAllAsRead();
+            
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.classList.remove('unread');
+                const icon = item.querySelector('.toggle-read i');
+                if (icon) {
+                    icon.classList.remove('far', 'fa-circle');
+                    icon.classList.add('fas', 'fa-circle');
+                }
+            });
+            
+            updateStats(-unreadCount, 0, 0);
+        });
+        
+        // Funcionalidad para eliminar notificaciones
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const item = this.closest('.notification-item');
+                const notificationId = item.getAttribute('data-id');
+                const isUnread = item.classList.contains('unread');
+                
+                if (confirm('¿Estás seguro de que quieres eliminar esta notificación?')) {
+                    deleteNotification(notificationId);
+                    item.remove();
+                    
+                    // Actualizar estadísticas
+                    const unreadChange = isUnread ? -1 : 0;
+                    updateStats(unreadChange, -1, 0);
+                    
+                    // Si no quedan notificaciones, mostrar estado vacío
+                    if (document.querySelectorAll('.notification-item').length === 0) {
+                        showEmptyState();
+                    }
+                }
+            });
+        });
+        
+        // Función para filtrar notificaciones
+        function filterNotifications(filter) {
+            const notifications = document.querySelectorAll('.notification-item');
+            let visibleCount = 0;
+            
+            notifications.forEach(notification => {
+                const type = notification.getAttribute('data-type');
+                const isUnread = notification.classList.contains('unread');
+                
+                let show = false;
+                
+                switch(filter) {
+                    case 'all':
+                        show = true;
+                        break;
+                    case 'unread':
+                        show = isUnread;
+                        break;
+                    case 'event':
+                        show = type === 'event';
+                        break;
+                    case 'reminder':
+                        show = type === 'reminder';
+                        break;
+                    case 'urgent':
+                        show = type === 'urgent';
+                        break;
+                    default:
+                        show = true;
+                }
+                
+                notification.style.display = show ? 'flex' : 'none';
+                if (show) visibleCount++;
+            });
+            
+            // Si no hay notificaciones visibles, mostrar estado vacío
+            if (visibleCount === 0 && notifications.length > 0) {
+                showFilterEmptyState();
+            } else {
+                hideEmptyState();
+            }
+        }
+        
+        // Funciones para interactuar con el backend
+        function markAsRead(notificationId, read) {
+            fetch(`/notifications/${notificationId}/mark_read/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({read: read})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    console.error('Error al actualizar notificación');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function markAllAsRead() {
+            fetch('/notifications/mark_all_read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    console.error('Error al marcar todas como leídas');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        function deleteNotification(notificationId) {
+            fetch(`/notifications/${notificationId}/delete/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    console.error('Error al eliminar notificación');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        // Función para actualizar estadísticas
+        function updateStats(unreadChange, totalChange, todayEventsChange) {
+            const unreadElement = document.getElementById('unread-count');
+            const totalElement = document.getElementById('total-count');
+            const todayEventsElement = document.getElementById('today-events');
+            
+            if (unreadElement) {
+                let current = parseInt(unreadElement.textContent) || 0;
+                unreadElement.textContent = Math.max(0, current + unreadChange);
+            }
+            
+            if (totalElement) {
+                let current = parseInt(totalElement.textContent) || 0;
+                totalElement.textContent = Math.max(0, current + totalChange);
+            }
+            
+            if (todayEventsElement) {
+                let current = parseInt(todayEventsElement.textContent) || 0;
+                todayEventsElement.textContent = Math.max(0, current + todayEventsChange);
+            }
+        }
+        
+        // Funciones para manejar estados vacíos
+        function showEmptyState() {
+            const notificationList = document.querySelector('.notification-list');
+            notificationList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <h3>No hay notificaciones</h3>
+                    <p>No tienes notificaciones en este momento.</p>
+                </div>
+            `;
+        }
+        
+        function showFilterEmptyState() {
+            const notificationList = document.querySelector('.notification-list');
+            const emptyState = document.querySelector('.empty-state');
+            
+            if (!emptyState) {
+                notificationList.innerHTML += `
+                    <div class="empty-state filter-empty">
+                        <i class="fas fa-filter"></i>
+                        <h3>No hay notificaciones con este filtro</h3>
+                        <p>Intenta con otro filtro o borra los filtros para ver todas las notificaciones.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function hideEmptyState() {
+            const emptyState = document.querySelector('.empty-state.filter-empty');
+            if (emptyState) {
+                emptyState.remove();
+            }
+        }
+    </script>
+
+      <footer>
+      {% include 'includes/navbar_inferior.html' %}
+  </footer>
+</body>
+</html>

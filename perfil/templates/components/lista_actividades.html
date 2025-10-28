@@ -1,0 +1,24 @@
+{% comment %}
+Lista para el gestor: actividades que él creó.
+Esperamos una lista llamada 'actividades'.
+{% endcomment %}
+<div class="list-container">
+    {% for actividad in actividades %}
+    <div class="list-item item-gestor">
+        <div class="item-details">
+            <span class="item-type type-{{ actividad.tipo|lower }}">{{ actividad.get_tipo_display }}</span>
+            <p class="item-title">{{ actividad.nombre }}</p>
+            <span class="item-date">Inicio: {{ actividad.fecha_hora_inicio|date:"d M Y H:i" }}</span>
+        </div>
+        <div class="item-actions">
+            <!-- Estas URLs se deben definir en gestion/urls.py -->
+            <a href="{% url 'gestion:editar_actividad' pk=actividad.pk %}" class="btn btn-small btn-secondary">
+                <i class="fa-solid fa-pen-to-square"></i> Editar
+            </a>
+            <a href="{% url 'gestion:eliminar_actividad' pk=actividad.pk %}" class="btn btn-small btn-danger">
+                <i class="fa-solid fa-trash-can"></i> Borrar
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>

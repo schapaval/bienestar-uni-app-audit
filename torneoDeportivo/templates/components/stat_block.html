@@ -1,0 +1,51 @@
+{% load static %}
+<div class="stat-block">
+    <h3 class="stat-title">{{ title }}</h3>
+    <div class="stat-list">
+        {% for stat in top_stats %}
+
+        {% comment %}
+        Eliminamos los bloques {% with %} anidados que causaban problemas de alcance
+        y pasamos a una verificación condicional directa en el punto de visualización.
+        {% endcomment %}
+
+        <div class="stat-item">
+            <div class="player-info">
+                {% comment %} Avatar/Foto del Participante {% endcomment %}
+                <div class="player-photo">
+                    {% if stat.foto_url %}
+                    <img src="{{ stat.foto_url }}" alt="{{ stat.nombre }}" class="player-img" onerror="this.onerror=null; this.src='{% static 'deportes/img/user-fallback.png' %}';" />
+                    {% else %}
+                    <div class="player-img player-img--fallback">?</div>
+                    {% endif %}
+                </div>
+
+                <div class="player-details">
+                    <div class="player-name">{{ stat.nombre }}</div>
+                    <div class="player-team">{{ stat.equipo_nombre }}</div>
+                </div>
+            </div>
+            <div class="stat-count">
+                <span class="count-number">
+                    {% comment %} Mostrar el valor de la estadística (Goles, Amarillas, etc.) de forma directa y segura. {% endcomment %}
+                    {% if stat_type == "Goles" %}{{ stat.Goles }}
+                    {% elif stat_type == "Asistencias" %}{{ stat.Asistencias }}
+                    {% elif stat_type == "Amarillas" %}{{ stat.Amarillas }}
+                    {% elif stat_type == "Rojas" %}{{ stat.Rojas }}
+                    {% else %}0{% endif %}
+                </span>
+                <span class="count-unit">{{ unit }}</span>
+            </div>
+        </div>
+
+        {% endfor %}
+    </div>
+
+    {% if top_stats|length < all_stats|length %}
+    <div class="view-all">
+        <a href="#" class="view-all-link" data-category="{{ title }}" data-title="{{ title }}">
+            Ver todos ({{ all_stats|length }} en total)
+        </a>
+    </div>
+    {% endif %}
+</div>

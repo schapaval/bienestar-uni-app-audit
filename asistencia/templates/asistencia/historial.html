@@ -1,0 +1,324 @@
+<!-- asistencia/templates/asistencia/historial.html -->
+{% extends 'asistencia/base_asistencia.html' %}
+{% load static %}
+
+{% block title %}Historial - Asistencia ICESI{% endblock %}
+
+{% block content %}
+<style>
+    .historial-container {
+        max-width: 1000px;
+        margin: 20px auto 80px auto;
+        padding: 0 15px;
+    }
+
+    .historial-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .filters-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        margin-bottom: 30px;
+        border-bottom: 5px solid #5454e9;
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #5454e9;
+    }
+
+    .filter-input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #cecfd4;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .filter-button {
+        padding: 12px 20px;
+        background: #5454e9;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #5454e9;
+        margin: 0;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #88898c;
+        margin: 5px 0 0 0;
+    }
+
+    .registros-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    }
+
+    .table-header {
+        background: #5454e9;
+        color: white;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 2fr 2fr 1fr 1fr 1fr 1fr;
+        gap: 15px;
+        font-weight: 600;
+    }
+
+    .table-row {
+        display: grid;
+        grid-template-columns: 2fr 2fr 1fr 1fr 1fr 1fr;
+        gap: 15px;
+        padding: 15px 20px;
+        border-bottom: 1px solid #f0f0f0;
+        align-items: center;
+    }
+
+    .table-row:hover {
+        background: #f8fafc;
+    }
+
+    .student-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .student-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #5454e9;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #88898c;
+    }
+
+    /* BADGES DE ESTADO */
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-presente {
+        background: rgba(76, 185, 121, 0.15);
+        color: #4cb979;
+    }
+
+    .status-ausente {
+        background: rgba(233, 104, 59, 0.15);
+        color: #e9683b;
+    }
+
+    .status-justificado {
+        background: rgba(134, 92, 240, 0.15);
+        color: #865cf0;
+    }
+
+    .status-tardanza {
+        background: rgba(228, 235, 96, 0.15);
+        color: #a0a02d;
+    }
+
+    @media (max-width: 768px) {
+        .filters-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .table-header, .table-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .table-header {
+            display: none;
+        }
+
+        .table-row {
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<div class="historial-container">
+
+    <!-- En asistencia/templates/asistencia/historial.html, agregar este botón en el header -->
+    <div class="historial-header">
+        <div>
+            <h2 class="section-title asistencia">
+                <i class="fa-solid fa-history"></i>
+                Historial de Asistencias
+            </h2>
+            <p class="section-subtitle asistencia">Consulta todos los registros de asistencia</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'asistencia:reportes_actividades' %}" class="quick-action-btn" style="display: inline-flex;">
+                <i class="fa-solid fa-chart-line"></i>
+                Ver Reportes
+            </a>
+            <a href="{% url 'asistencia:dashboard' %}" class="quick-action-btn" style="display: inline-flex;">
+                <i class="fa-solid fa-arrow-left"></i>
+                Volver al Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-card">
+        <form method="get">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label>Fecha</label>
+                    <input type="date" name="fecha" value="{{ filtro_fecha }}" class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <label>Estado</label>
+                    <select name="estado" class="filter-input">
+                        <option value="">Todos los estados</option>
+                        <option value="presente" {% if filtro_estado == 'presente' %}selected{% endif %}>Presente</option>
+                        <option value="ausente" {% if filtro_estado == 'ausente' %}selected{% endif %}>Ausente</option>
+                        <option value="justificado" {% if filtro_estado == 'justificado' %}selected{% endif %}>Justificado</option>
+                        <option value="tardanza" {% if filtro_estado == 'tardanza' %}selected{% endif %}>Tardanza</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" class="filter-button">
+                        <i class="fa-solid fa-filter"></i>
+                        Filtrar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Resumen Estadístico -->
+    <div class="stats-summary">
+        <div class="stat-item">
+            <h3 class="stat-number">{{ asistencias.count }}</h3>
+            <p class="stat-label">Total Registros</p>
+        </div>
+        <div class="stat-item">
+            <h3 class="stat-number">
+                {% if filtro_fecha or filtro_estado %}
+                {{ asistencias|length }}
+                {% else %}
+                {{ asistencias.count }}
+                {% endif %}
+            </h3>
+            <p class="stat-label">Filtrados</p>
+        </div>
+    </div>
+
+    <!-- Tabla de Registros -->
+    <div class="registros-table">
+        <div class="table-header">
+            <div>Estudiante</div>
+            <div>Actividad</div>
+            <div>ID</div>
+            <div>Tipo</div>
+            <div>Estado</div>
+            <div>Fecha</div>
+            <div>Hora</div>
+        </div>
+
+        {% if asistencias %}
+        {% for registro in asistencias %}
+        <div class="table-row">
+            <div class="student-cell">
+                <div class="student-avatar">
+                    {{ registro.estudiante.username|slice:":2"|upper }}
+                </div>
+                <div>
+                    <strong>{{ registro.estudiante.get_full_name|default:registro.estudiante.username }}</strong>
+                    <div style="font-size: 0.8rem; color: #88898c;">@{{ registro.estudiante.username }}</div>
+                </div>
+            </div>
+            <div>
+                <strong>{{ registro.actividad_nombre }}</strong>
+            </div>
+            <div>
+                    <span style="background: #f0f2ff; color: #5454e9; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 0.8rem; font-weight: 600;">
+                        {{ registro.actividad_id }}
+                    </span>
+            </div>
+            <div>
+                <span style="text-transform: capitalize;">{{ registro.actividad_tipo }}</span>
+            </div>
+            <div>
+                    <span class="status-badge status-{{ registro.estado }}">
+                        {{ registro.get_estado_display }}
+                    </span>
+            </div>
+            <div>{{ registro.fecha|date:"d/m/Y" }}</div>
+            <div>{{ registro.hora_registro|time }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+            <h3>No hay registros de asistencia</h3>
+            <p>No se encontraron registros con los filtros aplicados</p>
+            <a href="{% url 'asistencia:tomar_manual' %}" class="quick-action-btn" style="display: inline-flex; margin-top: 15px;">
+                <i class="fa-solid fa-user-plus"></i>
+                Registrar Primera Asistencia
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

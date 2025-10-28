@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deportes Universitarios</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'mainMenu/style.css' %}">
+</head>
+<body>
+
+    <header class="header">
+    <img src="{% static 'mainMenu/imagenes/logo.png' %}" alt="Logo ICESI" class="logo">
+    </header>
+
+    <div class="hero-section" id="hero-section" data-category="noticias">
+        <div class="container">
+            <!-- Contenido para Noticias (predeterminado) -->
+            <div class="hero-content active" data-category="noticias">
+                <h1>Noticias Universitarias</h1>
+                <p>Mantente informado sobre los eventos de nuestro campus.</p>
+            </div>
+
+            <!-- Contenido para Deportes -->
+            <div class="hero-content" data-category="deportes">
+                <h1>Deportes Universitarios</h1>
+                <p>Entrenamientos y prácticas deportivas para todos los niveles. ¡Mejora tus habilidades!</p>
+            </div>
+
+            <!-- Contenido para Torneos -->
+            <div class="hero-content" data-category="torneos">
+                <h1>Torneos Competitivos</h1>
+                <p>Competencias emocionantes entre equipos. Sigue los partidos y resultados en tiempo real.</p>
+            </div>
+
+            <!-- Contenido para CADI -->
+            <div class="hero-content" data-category="cadi">
+                <h1>Actividades CADI</h1>
+                <p>Talleres, eventos y actividades para tu desarrollo integral fuera del aula.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Botones de categoría - Noticias como activo por defecto -->
+        <div class="category-buttons">
+            <button class="category-btn active" data-category="noticias">Noticias</button>
+            <button class="category-btn" data-category="deportes">Deportes</button>
+            <button class="category-btn" data-category="torneos">Torneos</button>
+            <button class="category-btn" data-category="cadi">CADI</button>
+        </div>
+        <!--noticias-->
+        <div class="category-content active" id="noticias-content">
+            <div class="news-grid">
+                {% for noticia in noticias %}
+                <div class="news-card">
+                    {% if noticia.imagen_url %}
+                    <div class="news-image">
+                        <img src="{{ noticia.imagen_url }}" alt="{{ noticia.titulo }}" loading="lazy">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="news-content">
+                        <div class="news-header">
+                            <h3>{{ noticia.titulo }}</h3>
+                            <span class="news-date">{{ noticia.fecha_creacion|date:"d M Y" }}</span>
+                        </div>
+                        
+                        <div class="news-description">
+                            <p>{{ noticia.descripcion|truncatewords:30 }}</p>
+                        </div>
+                        
+                        <div class="news-footer">
+                            <span class="news-author">Por: {{ noticia.autor.get_full_name|default:noticia.autor.username }}</span>
+                            <div class="news-actions">
+                                <span class="read-time">📖 Noticia</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-news">
+                    <div class="no-news-icon">📰</div>
+                    <h3>No hay noticias disponibles</h3>
+                    <p>Próximamente se publicarán nuevas noticias y anuncios.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Contenido de Deportes (escondido por defecto) -->
+        <div class="category-content" id="deportes-content">
+            <div class="sports-grid">
+                {% for horario in actividades %}
+                <div class="sport-card">
+                    <div class="card-header {{ horario.deporte.nombre|lower|cut:' ' }}-bg">
+                        {{ horario.deporte.nombre }}
+                    </div>
+                    <div class="card-content">
+                        <span class="event-badge {{ horario.deporte.nombre|lower|cut:' ' }}-bg">
+                            {% if horario.dia == 'Sábado' or horario.dia == 'Domingo' %}
+                                Fin de Semana
+                            {% else %}
+                                Entrenamiento
+                            {% endif %}
+                        </span>
+                        <h2>Sesión de {{ horario.deporte.nombre }}</h2>
+                        <p>{{ horario.deporte.descripcion|default:"Participa en esta sesión de entrenamiento universitario." }}</p>
+                        
+                        <div class="sport-info">
+                            <div class="sport-icon">
+                                <div class="sport-logo">{{ horario.deporte.nombre|slice:":3"|upper }}</div>
+                                <div class="sport-name">{{ horario.deporte.nombre }}</div>
+                            </div>
+                            <div class="coach-info">
+                                <div class="coach-avatar">{{ horario.profesor|slice:":2"|upper }}</div>
+                                <div class="coach-name">Entrenador: {{ horario.profesor }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="event-details">
+                            <div class="detail-item">
+                                <strong>📅 Día:</strong> {{ horario.dia }}
+                            </div>
+                            <div class="detail-item">
+                                <strong>⏰ Hora:</strong> {{ horario.horario }}
+                            </div>
+                            <div class="detail-item">
+                                <strong>📍 Lugar:</strong> {{ horario.espacio }}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <a href="{% url 'detalle_deporte' deporte_id=horario.deporte.id %}" class="btn-primary">
+                                Ver detalles
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="no-activities">
+                    <h3>No hay horarios de deportes programados</h3>
+                    <p>Contacta con la administración para agregar horarios de actividades deportivas.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Contenido de Torneos (oculto por defecto) -->
+        <!-- Contenido de Torneos -->
+<div class="category-content" id="torneos-content">
+    <div class="sports-grid">
+        {% for torneo_data in torneos_con_partidos %}
+        <div class="sport-card">
+            <div class="card-header torneos-bg">
+                {{ torneo_data.torneo.nombre }}
+            </div>
+            <div class="card-content">
+                <span class="event-badge torneos-bg">
+                    {{ torneo_data.torneo.etapa_actual }}
+                </span>
+                <h2>Torneo {{ torneo_data.torneo.nombre }}</h2>
+                <p>Participa y sigue las emocionantes competencias de este torneo universitario.</p>
+                
+                <!-- Próximo Partido -->
+                {% if torneo_data.proximo_partido %}
+                <div class="match-info">
+                    <h4>🔄 Próximo Partido</h4>
+                    <div class="teams-match">
+                        <div class="team-match">
+                            <div class="team-match-logo">{{ torneo_data.proximo_partido.equipo_local.nombre|slice:":3"|upper }}</div>
+                            <div class="team-match-name">{{ torneo_data.proximo_partido.equipo_local.nombre }}</div>
+                        </div>
+                        <div class="vs-small">VS</div>
+                        <div class="team-match">
+                            <div class="team-match-logo">{{ torneo_data.proximo_partido.equipo_visitante.nombre|slice:":3"|upper }}</div>
+                            <div class="team-match-name">{{ torneo_data.proximo_partido.equipo_visitante.nombre }}</div>
+                        </div>
+                    </div>
+                    <div class="match-details-small">
+                        <strong>📅</strong> {{ torneo_data.proximo_partido.fecha|date:"d M Y" }}
+                        {% if torneo_data.proximo_partido.hora %}
+                        <strong>⏰</strong> {{ torneo_data.proximo_partido.hora|time:"H:i" }}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Partidos Recientes -->
+                {% if torneo_data.partidos_recientes %}
+                <div class="recent-matches">
+                    <h4>📊 Partidos Recientes</h4>
+                    {% for partido in torneo_data.partidos_recientes %}
+                    <div class="recent-match">
+                        <div class="teams-score">
+                            <span class="team-name-small">{{ partido.equipo_local.nombre|slice:":10" }}</span>
+                            <span class="score">
+                                {% if partido.marcador_local is not None and partido.marcador_visitante is not None %}
+                                {{ partido.marcador_local }} - {{ partido.marcador_visitante }}
+                                {% else %}
+                                VS
+                                {% endif %}
+                            </span>
+                            <span class="team-name-small">{{ partido.equipo_visitante.nombre|slice:":10" }}</span>
+                        </div>
+                        <div class="match-date-small">
+                            {{ partido.fecha|date:"d/m" }} • {{ partido.fase }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="action-buttons">
+                    
+                    <a href="{% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo_data.torneo.slug %}" class="btn-primary">
+                        Ver Torneo
+                    </a>
+                    
+                    
+                    <a href="{% url 'torneoDeportivo:torneo_tabla' torneo_slug=torneo_data.torneo.slug %}" class="btn-secondary">
+                        Tabla de Posiciones
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-activities">
+            <h3>No hay torneos activos</h3>
+            <p>Próximamente se anunciarán nuevos torneos universitarios.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+        <!-- Contenido de CADI (oculto por defecto) -->
+<!-- Contenido de CADI -->
+<div class="category-content" id="cadi-content">
+    <div class="sports-grid">
+        {% for actividad_data in actividades_cadi %}
+        <div class="sport-card">
+            <div class="card-header cadi-bg">
+                {{ actividad_data.actividad.get_tipo_display }}
+            </div>
+            <div class="card-content">
+                <span class="event-badge cadi-bg">
+                    {{ actividad_data.horarios_count }} horario{{ actividad_data.horarios_count|pluralize }}
+                </span>
+                <h2>{{ actividad_data.actividad.nombre }}</h2>
+                <p>{{ actividad_data.actividad.descripcion|default:"Actividad del Centro Artístico Deportivo para tu desarrollo integral." }}</p>
+                
+                <!-- Información de la actividad -->
+                <div class="sport-info">
+                    <div class="sport-icon">
+                        <div class="sport-logo">{{ actividad_data.actividad.nombre|slice:":3"|upper }}</div>
+                        <div class="sport-name">{{ actividad_data.actividad.nombre }}</div>
+                    </div>
+                    <div class="coach-info">
+                        <div class="coach-avatar">🎨</div>
+                        <div class="coach-name">Actividad CADI</div>
+                    </div>
+                </div>
+                
+                <!-- Horarios de la actividad -->
+                <div class="horarios-list">
+                    <h4>📅 Horarios Disponibles</h4>
+                    {% for horario in actividad_data.horarios %}
+                    <div class="horario-item">
+                        <div class="horario-dia">{{ horario.dia }}</div>
+                        <div class="horario-hora">{{ horario.horario }}</div>
+                        <div class="horario-lugar">{{ horario.espacio }}</div>
+                        <div class="horario-instructor">Con {{ horario.profesor }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="{% url 'cad:detalle_actividad' actividad_id=actividad_data.actividad.id %}" class="btn-primary">
+                        Ver Detalles
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-activities">
+            <h3>No hay actividades CADI programadas</h3>
+            <p>Próximamente se anunciarán nuevas actividades artísticas, deportivas y talleres.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+    
+    {% include 'includes/navbar_inferior.html' %}
+
+    <script>
+        // JavaScript para cambiar entre categorías
+        document.addEventListener('DOMContentLoaded', function() {
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const categoryContents = document.querySelectorAll('.category-content');
+            
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Remover clase active de todos los botones y contenidos
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    categoryContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Agregar clase active al botón clickeado y su contenido correspondiente
+                    this.classList.add('active');
+                    document.getElementById(category + '-content').classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const categoryContents = document.querySelectorAll('.category-content');
+            const heroContents = document.querySelectorAll('.hero-content');
+            const heroSection = document.getElementById('hero-section');
+
+            // Asegurar que por defecto esté en noticias
+            if (heroSection && !heroSection.getAttribute('data-category')) {
+                heroSection.setAttribute('data-category', 'noticias');
+            }
+
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+
+                    // Remover clase active de todos
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    categoryContents.forEach(content => content.classList.remove('active'));
+                    heroContents.forEach(content => content.classList.remove('active'));
+
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+
+                    // Activar contenido de categoría
+                    const categoryContent = document.getElementById(category + '-content');
+                    if (categoryContent) {
+                        categoryContent.classList.add('active');
+                    }
+
+                    // Activar hero content correspondiente y cambiar fondo
+                    const activeHeroContent = document.querySelector(`.hero-content[data-category="${category}"]`);
+                    if (activeHeroContent && heroSection) {
+                        activeHeroContent.classList.add('active');
+                        heroSection.setAttribute('data-category', category);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

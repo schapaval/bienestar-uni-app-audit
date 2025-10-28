@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil Estudiante</title>
+  {% load static %} 
+  <link rel="stylesheet" href="{% static 'users/styles.css' %}">
+</head>
+
+<body>
+  <header>
+    <div class="logo"><img src="{% static 'mainMenu/imagenes/logo.png' %}" alt="Logo"></div>
+  </header>
+  
+  <div class="container">
+    <div class ="cont">
+    <!-- Header -->
+    <div class="superior">
+      <img src="https://thumbs.dreamstime.com/b/estudiante-joven-11828777.jpg" alt="Foto del estudiante" class="avatar">
+      <div class="info">
+        <h2 class="rol">Estudiante</h2>
+        <p class="nombre">Rogelio Díaz</p>
+      </div>
+    </div>
+
+    <!-- Gustos -->
+    <div class="section">
+      <h3>Tus Gustos</h3>
+      <ul class="gustos">
+        <li><span>⚽ Futbol</span> <span class="heart">❤️</span></li>
+        <li><span>🏐 Volley</span> <span class="heart">❤️</span></li>
+        <li><span>🏀 Basquet</span> <span class="heart">❤️</span></li>
+        <li><span>🤝 Proyecto Social de BU</span> <span class="heart">❤️</span></li>
+      </ul>
+    </div>
+
+    <!-- Actividades -->
+    <div class="section">
+      <h3>Tus actividades!</h3>
+      <div class="actividad">
+        
+      </div>
+    </div>
+
+    <!-- Apoyo -->
+    <div class="section">
+      <h3>Apoyo</h3>
+      <ul class="apoyo">
+        <li>📄 Detalles del perfil</li>
+        <li>📞 Contacta con soporte</li>
+        <li>🧠 Acompañamiento Psicológico</li>
+      </ul>
+    </div>
+
+    </div>
+  </div>
+
+  <footer>
+    {% include 'includes/navbar_inferior.html' %}
+  </footer>
+</body>
+</html>

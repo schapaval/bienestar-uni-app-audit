@@ -1,0 +1,119 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle: {{ deporte.nombre }} - Bienestar</title>
+  <!-- Estilos base -->
+  <link rel="stylesheet" href="{% static 'deportes/css/styles.css' %}">
+  <!-- Estilos específicos de la página de detalle -->
+  <link rel="stylesheet" href="{% static 'deportes/css/detalle_deporte.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Iconos Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="detalle-container">
+
+  <!-- Contenedor para mensajes de Django (Success/Error/Warning) -->
+  {% if messages %}
+  <div class="message-container">
+    {% for message in messages %}
+    <!-- Se asume que tienes estilos CSS para 'alert' y 'alert-success', etc. -->
+    <div class="alert alert-{{ message.tags }}">
+      <i class="fa-solid fa-circle-info"></i> {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Banner/Imagen del Deporte -->
+  <img src="{% static deporte.imagen_url %}" alt="Imagen de {{ deporte.nombre }}" class="banner-detalle">
+
+  <!-- Detalles del Deporte -->
+  <div class="detalle-header">
+    <h1>{{ deporte.nombre }}</h1>
+  </div>
+
+  <div class="detalle-info">
+    <p>{{ deporte.descripcion }}</p>
+  </div>
+
+  <!-- Sección de Horarios Disponibles -->
+  <div class="horarios-section">
+    <h2>Horarios disponibles</h2>
+
+    {% if horarios %}
+    <div class="horario-list">
+      {% for horario in horarios %}
+
+      <!-- Usamos la verificación directamente en la clase y en el bloque de acciones -->
+      {% if horario.id in horarios_inscritos_ids %}
+      {% with ya_inscrito=True %}
+      <div class="horario-card inscrito-disabled">
+        {% endwith %}
+        {% else %}
+        {% with ya_inscrito=False %}
+        <div class="horario-card">
+          {% endwith %}
+          {% endif %}
+
+          <div class="horario-details">
+            <!-- Fila 1: Día y Horario principal -->
+            <div class="horario-main">
+              <span class="dia-label">{{ horario.dia }}</span>
+              <span class="horario-time">{{ horario.horario }}</span>
+            </div>
+
+            <!-- Fila 2: Espacio y Profesor -->
+            <div class="horario-meta">
+              <p><strong>Espacio:</strong> {{ horario.espacio }}</p>
+              <p><strong>Profesor:</strong> {{ horario.profesor }}</p>
+            </div>
+          </div>
+
+          <!-- Contenedor de Acciones (Botones) -->
+          <div class="horario-actions">
+
+            {% if horario.id in horarios_inscritos_ids %}
+            <button class="btn-action btn-inscripcion-horario disabled" disabled>
+              <i class="fa-solid fa-check"></i> Inscrito
+            </button>
+            {% else %}
+            <!-- FORMULARIO DE INSCRIPCIÓN -->
+            <form method="POST" action="{% url 'inscribir_horario' horario.id %}">
+              {% csrf_token %}
+              <!-- Botón de Inscripción (Azul Icesi) -->
+              <button type="submit" class="btn-action btn-inscripcion-horario">Inscribirme</button>
+            </form>
+            {% endif %}
+
+          </div>
+        </div>
+
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="no-horarios">
+        Actualmente no hay horarios disponibles para {{ deporte.nombre }}. ¡Pronto anunciaremos nuevas fechas!
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Navbar inferior -->
+  <footer>
+    {% include 'includes/navbar_inferior.html' %}
+  </footer>
+
+</body>
+</html>

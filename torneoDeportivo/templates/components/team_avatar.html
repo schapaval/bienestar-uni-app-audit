@@ -1,0 +1,12 @@
+{% load static %}
+{% comment %}
+Este snippet espera las variables: name y img_url
+{% endcomment %}
+
+{% if img_url %}
+<img class="team-avatar" src="{% static img_url %}" alt="{{ name }}">
+{% else %}
+{% with initials=name|slice:":2"|upper %}
+<div class="team-avatar team-avatar--fallback">{{ initials }}</div>
+{% endwith %}
+{% endif %}

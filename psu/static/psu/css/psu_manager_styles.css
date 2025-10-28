@@ -1,0 +1,280 @@
+/* ------------------------------------------- */
+/* Estilos específicos para el Panel de Gestión PSU */
+/* ------------------------------------------- */
+
+:root {
+    --color-primary-psu: #e9683b; /* Naranja Icesi */
+    --color-secondary: #5454e9;   /* Azul Icesi */
+    --color-success: #4cb979;     /* Verde Icesi */
+    --color-warning: #e4eb60;     /* Amarillo Icesi */
+    --color-danger: #865cf0;      /* Morado Icesi */
+    --color-gray-1: #88898c;
+    --color-gray-2: #cecfd4;
+    --color-text-dark: #333333;
+    --color-background-light: #f8f9fa;
+    --color-border: #cecfd4;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--color-background-light);
+    color: var(--color-text-dark);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Header Superior (Barra Negra) */
+.top-header {
+    background-color: #1f1f1f;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.top-header .logo {
+    width: 120px;
+    height: auto;
+}
+
+/* Contenedor Principal del Manager */
+.manager-container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--color-gray-2);
+}
+
+.page-title {
+    color: var(--color-primary-psu); /* Naranja Icesi */
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 1.8em;
+    font-weight: 700;
+    border-bottom: 3px solid var(--color-primary-psu);
+    padding-bottom: 10px;
+}
+
+.page-title i {
+    margin-right: 10px;
+}
+
+/* Formularios y Campos */
+.form-section h2 {
+    font-size: 1.5em;
+    color: var(--color-text-dark);
+    border-bottom: 2px solid var(--color-border);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+    .form-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+/* Campo de formulario */
+/* psu/psu_manager_styles.css - ACTUALIZAR la sección de formularios */
+
+.form-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+    .form-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    /* Hacer que el textarea ocupe 2 columnas en desktop */
+    .form-field:has(textarea) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Campo de formulario - UNIFICADO */
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field label {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--color-text-dark);
+    font-size: 0.95rem;
+}
+
+/* Estilos unificados para TODOS los campos de entrada */
+.form-field input[type="text"],
+.form-field input[type="email"],
+.form-field input[type="date"],
+.form-field input[type="number"],
+.form-field textarea {
+    padding: 12px 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-size: 1em;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #fcfcfc;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Estilo específico para textarea que mantiene consistencia */
+.form-field textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+    /* Mismas propiedades que los inputs */
+    padding: 12px 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 1em;
+}
+
+/* Estados de focus unificados */
+.form-field input:focus,
+.form-field textarea:focus {
+    border-color: var(--color-primary-psu);
+    box-shadow: 0 0 0 3px rgba(233, 104, 59, 0.15);
+    outline: none;
+    background-color: white;
+}
+
+/* Placeholders consistentes */
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+    color: #9ca3af;
+    opacity: 1;
+}
+
+/* Checkbox personalizado - mantener alineado */
+.form-field input[type="checkbox"] {
+    margin-right: 8px;
+    transform: scale(1.1);
+}
+
+.form-field label[for^="id_inscripcion_directa"] {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+/* Campo de cupo máximo con transición suave */
+#cupo_maximo_field {
+    transition: all 0.3s ease-in-out;
+}
+
+/* Texto de ayuda */
+.form-field small {
+    margin-top: 5px;
+    color: var(--color-gray-1);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+/* Botón de Submit */
+.btn-submit {
+    grid-column: 1 / -1;
+    padding: 15px 25px;
+    background-color: var(--color-primary-psu); /* Naranja Icesi */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: 700;
+    transition: background-color 0.3s, transform 0.1s;
+    box-shadow: 0 4px 6px rgba(233, 104, 59, 0.4);
+}
+
+.btn-submit:hover:not(:disabled) {
+    background-color: #d8572a; /* Naranja más oscuro */
+    transform: translateY(-1px);
+}
+
+.btn-submit:disabled {
+    background-color: var(--color-gray-1);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Estilos de Mensajes (Alerts) */
+.message-container {
+    max-width: 900px;
+    margin: 20px auto 0;
+    padding: 0 10px;
+}
+
+.alert {
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    display: flex;
+    align-items: center;
+    border-left: 4px solid;
+}
+
+.alert.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.alert i {
+    margin-right: 10px;
+    font-size: 1.2em;
+}
+
+.alert.success {
+    background-color: #f0f9f4;
+    color: #065f46;
+    border-left-color: var(--color-success); /* Verde Icesi */
+}
+
+.alert.error {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border-left-color: var(--color-danger); /* Morado Icesi */
+}
+
+.alert.warning {
+    background-color: #fffbeb;
+    color: #92400e;
+    border-left-color: var(--color-warning); /* Amarillo Icesi */
+}
+
+/* Footer */
+.manager-container + footer {
+    margin-top: 50px;
+}
+
+/* Checkbox personalizado */
+.form-field input[type="checkbox"] {
+    margin-right: 8px;
+    transform: scale(1.2);
+}
+
+.form-field label[for^="id_inscripcion_directa"] {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}

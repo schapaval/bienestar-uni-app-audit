@@ -1,0 +1,68 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Universitario</title>
+    <link rel="stylesheet" href="{% static 'deportes/css/styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+    <img src="{% static 'deportes/img/Banner.png' %}" alt="Banner deportes" class="hero-img">
+</section>
+
+<!-- Deportes individuales -->
+<section class="section">
+    <div class="section-header">
+        <h2>Deportes individuales</h2>
+        <a href="#">Ver todos</a>
+    </div>
+    <div class="cards">
+
+        {% for deporte in individuales %}
+        <div class="card">
+            <img src="{% static deporte.imagen_url %}" alt="{{ deporte.nombre }}">
+            <h3>{{ deporte.nombre }}</h3>
+            <!-- Ahora usa <a> con la clase btn-primary para el estilo de botón -->
+            <a href="{% url 'detalle_deporte' deporte.id %}" class="btn-primary">Conoce más</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Deportes de conjunto -->
+<section class="section">
+    <div class="section-header">
+        <h2>Deportes de conjunto</h2>
+        <a href="#">Ver todos</a>
+    </div>
+    <div class="cards">
+
+        {% for deporte in conjunto %}
+        <div class="card">
+            <img src="{% static deporte.imagen_url %}" alt="{{ deporte.nombre }}">
+            <h3>{{ deporte.nombre }}</h3>
+            <!-- Ahora usa <a> con la clase btn-primary para el estilo de botón -->
+            <a href="{% url 'detalle_deporte' deporte.id %}" class="btn-primary">Conoce más</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Navbar inferior -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>

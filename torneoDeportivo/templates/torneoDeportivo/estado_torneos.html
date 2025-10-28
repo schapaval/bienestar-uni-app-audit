@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estado de Torneos - ICESI</title>
+  <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneo_styles.css' %}">
+  <link rel="stylesheet" href="{% static 'torneoDeportivo/css/estado_torneos.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="container-narrow">
+
+  <!-- Hero Card -->
+  <section class="hero-card">
+    <img
+            class="hero-bg"
+            src="{% static 'torneoDeportivo/img/hero-copa.png' %}"
+            alt="Banner Copa ICESI"
+            onerror="this.style.display='none'; this.closest('.hero-card').style.backgroundColor='#1a1a1a';"
+    />
+    <h1 class="hero-title">Estado de Torneos</h1>
+  </section>
+
+  <!-- Navegación -->
+  <nav class="tabs">
+    <a href="{% url 'torneoDeportivo:torneo_index' %}" class="tab">Torneos</a>
+    <a href="{% url 'torneoDeportivo:estado_torneos' %}" class="tab is-active">Estado</a>
+    <a href="{% url 'torneoDeportivo:equipo_dashboard' %}" class="tab">Estadísticas</a>
+    {% if user.is_authenticated and user.es_colaborador %}
+    <a href="{% url 'torneoDeportivo:torneo_manager_view' %}" class="tab">Gestión</a>
+    {% endif %}
+  </nav>
+
+  <!-- Contenido Principal -->
+  <main class="content">
+    <div class="status-overview">
+      <h2><i class="fas fa-calendar-check"></i> Resumen de Estados</h2>
+      <p>Estado automático calculado basado en las fechas de inscripción y torneo.</p>
+    </div>
+
+    <!-- Tarjeta de Inscripciones Abiertas -->
+    {% if torneos_por_estado.inscripciones_abiertas %}
+    <section class="status-section open-registrations">
+      <div class="section-header">
+        <h3><i class="fas fa-door-open"></i> Inscripciones Abiertas</h3>
+        <span class="section-count">{{ torneos_por_estado.inscripciones_abiertas|length }}</span>
+      </div>
+      <div class="torneos-grid">
+        {% for torneo in torneos_por_estado.inscripciones_abiertas %}
+        <div class="torneo-card">
+          <div class="torneo-header">
+            <h4>{{ torneo.nombre }}</h4>
+            <span class="estado-badge estado-inscripciones_abiertas">
+                            {{ torneo.get_estado_display_automatico }}
+                        </span>
+          </div>
+          <div class="torneo-dates">
+            <div class="date-item">
+              <i class="fas fa-sign-in-alt"></i>
+              <span>Inscripciones hasta: {{ torneo.fecha_fin_inscripcion|date:"d/m/Y" }}</span>
+            </div>
+            {% if torneo.fecha_inicio_torneo %}
+            <div class="date-item">
+              <i class="fas fa-play-circle"></i>
+              <span>Inicia: {{ torneo.fecha_inicio_torneo|date:"d/m/Y" }}</span>
+            </div>
+            {% endif %}
+          </div>
+          <div class="torneo-actions">
+            <a href="{% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo.slug %}" class="btn-view">
+              Ver Torneo
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Tarjeta de En Progreso -->
+    {% if torneos_por_estado.en_progreso %}
+    <section class="status-section in-progress">
+      <div class="section-header">
+        <h3><i class="fas fa-running"></i> En Progreso</h3>
+        <span class="section-count">{{ torneos_por_estado.en_progreso|length }}</span>
+      </div>
+      <div class="torneos-grid">
+        {% for torneo in torneos_por_estado.en_progreso %}
+        <div class="torneo-card">
+          <div class="torneo-header">
+            <h4>{{ torneo.nombre }}</h4>
+            <span class="estado-badge estado-en_progreso">
+                            {{ torneo.get_estado_display_automatico }}
+                        </span>
+          </div>
+          <div class="torneo-dates">
+            <div class="date-item">
+              <i class="fas fa-tachometer-alt"></i>
+              <span>Etapa: {{ torneo.etapa_actual }}</span>
+            </div>
+            {% if torneo.fecha_fin_torneo %}
+            <div class="date-item">
+              <i class="fas fa-flag-checkered"></i>
+              <span>Finaliza: {{ torneo.fecha_fin_torneo|date:"d/m/Y" }}</span>
+            </div>
+            {% endif %}
+          </div>
+          <div class="torneo-actions">
+            <a href="{% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo.slug %}" class="btn-view">
+              Seguir Torneo
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Tarjeta de Inscripciones Cerradas -->
+    {% if torneos_por_estado.inscripciones_cerradas %}
+    <section class="status-section closed-registrations">
+      <div class="section-header">
+        <h3><i class="fas fa-door-closed"></i> Inscripciones Cerradas</h3>
+        <span class="section-count">{{ torneos_por_estado.inscripciones_cerradas|length }}</span>
+      </div>
+      <div class="torneos-grid">
+        {% for torneo in torneos_por_estado.inscripciones_cerradas %}
+        <div class="torneo-card">
+          <div class="torneo-header">
+            <h4>{{ torneo.nombre }}</h4>
+            <span class="estado-badge estado-inscripciones_cerradas">
+                            {{ torneo.get_estado_display_automatico }}
+                        </span>
+          </div>
+          <div class="torneo-dates">
+            <div class="date-item">
+              <i class="fas fa-calendar-times"></i>
+              <span>Inscripciones cerradas</span>
+            </div>
+            {% if torneo.fecha_inicio_torneo %}
+            <div class="date-item">
+              <i class="fas fa-clock"></i>
+              <span>Próximo a iniciar</span>
+            </div>
+            {% endif %}
+          </div>
+          <div class="torneo-actions">
+            <a href="{% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo.slug %}" class="btn-view">
+              Ver Detalles
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Tarjeta de Finalizados -->
+    {% if torneos_por_estado.finalizado %}
+    <section class="status-section finished">
+      <div class="section-header">
+        <h3><i class="fas fa-trophy"></i> Finalizados</h3>
+        <span class="section-count">{{ torneos_por_estado.finalizado|length }}</span>
+      </div>
+      <div class="torneos-grid">
+        {% for torneo in torneos_por_estado.finalizado %}
+        <div class="torneo-card">
+          <div class="torneo-header">
+            <h4>{{ torneo.nombre }}</h4>
+            <span class="estado-badge estado-finalizado">
+                            {{ torneo.get_estado_display_automatico }}
+                        </span>
+          </div>
+          <div class="torneo-dates">
+            <div class="date-item">
+              <i class="fas fa-calendar-check"></i>
+              <span>Torneo completado</span>
+            </div>
+          </div>
+          <div class="torneo-actions">
+            <a href="{% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo.slug %}" class="btn-view">
+              Ver Resultados
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Mensaje si no hay torneos -->
+    {% if not torneos %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-plus"></i>
+      <h3>No hay torneos registrados</h3>
+      <p>Comienza creando el primer torneo desde el panel de gestión.</p>
+      {% if user.is_authenticated and user.es_colaborador %}
+      <a href="{% url 'torneoDeportivo:torneo_manager_view' %}" class="btn-primary">
+        <i class="fas fa-plus"></i> Crear Primer Torneo
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </main>
+
+</div>
+
+<footer>
+  {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<div style="height: 72px;"></div>
+
+</body>
+</html>

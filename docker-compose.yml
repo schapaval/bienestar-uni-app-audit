@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PORT: 5433
+    command: postgres -p 5433
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5433"
+    networks:
+      - backend
+
+  web:
+    build: .
+    command: >
+      bash -c "
+        python manage.py wait_for_db &&
+        python manage.py migrate &&
+        python manage.py createsuperuser --noinput || true &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+    environment:
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5433
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - selenium   
+    networks:
+      - backend
+
+  selenium:
+    image: selenium/standalone-chrome:latest  
+    shm_size: 2gb
+    ports:
+      - "4444:4444"  
+    networks:
+      - backend
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:

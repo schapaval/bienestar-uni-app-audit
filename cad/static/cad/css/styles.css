@@ -1,0 +1,234 @@
+/*
+    Estilos Base del Centro Artístico Deportivo (CAD)
+    Paleta Icesi
+*/
+
+:root {
+    --color-primary: #5454e9; /* Azul Icesi: Para botones, títulos y acentos principales */
+    --color-primary-dark: #3c3ca6; /* Azul Oscuro: Para hover en botones */
+    --color-secondary: #ffffff; /* Blanco */
+    --color-text: #333333; /* Texto oscuro general */
+    --color-light-gray: #cecfd4; /* Gris 2: Para líneas divisorias */
+    --color-soft-gray: #F5F5F5; /* Fondo de la app */
+    --color-disabled: #88898c; /* Gris 1: Para elementos inactivos o deshabilitados, como botones "Volver" */
+    --color-success: #4cb979; /* Verde Icesi: Para mensajes de éxito o elementos positivos */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+    background-color: var(--color-soft-gray);
+    color: var(--color-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ------------------
+    HEADER / NAVBAR
+---------------------*/
+/* ——— Header ——— */
+.header {
+    background: #000000; /* Color de fondo negro */
+    padding: 10px;
+    display: flex; /* Usamos Flexbox para manejar la alineación */
+    align-items: center; /* Centrar verticalmente */
+    justify-content: flex-start; /* Alinea los elementos al inicio del contenedor (izquierda) */
+    z-index: 10; /* Añadimos z-index para que esté por encima de otros elementos */
+}
+
+.header .logo {
+    height: 40px; /* Tamaño del logo */
+    display: block; /* Aseguramos que sea un bloque */
+    margin: 0; /* Elimina cualquier margen */
+}
+
+/* ------------------
+    HERO SECTION
+---------------------*/
+.hero {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.hero-img {
+    width: 100%;
+    height: auto;
+    max-height: 250px;
+    object-fit: cover;
+    display: block;
+}
+
+/* ------------------
+    SECTIONS / LISTADO
+---------------------*/
+.section {
+    padding: 10px 20px;
+    margin-bottom: 30px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary); /* Azul Icesi */
+    border-left: 5px solid var(--color-primary); /* Azul Icesi */
+    padding-left: 10px;
+}
+
+.section-header a {
+    color: var(--color-primary); /* Azul Icesi */
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* ------------------
+    CARDS
+---------------------*/
+.cards {
+    display: flex;
+    overflow-x: auto; /* Permite scroll horizontal en móvil */
+    gap: 15px;
+    padding-bottom: 15px; /* Espacio para la barra de scroll */
+}
+
+.card {
+    flex: 0 0 180px; /* Ancho fijo para las tarjetas */
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    flex-grow: 1; /* Permite que el título ocupe el espacio necesario */
+}
+
+/* ------------------
+    BOTONES (Common Styles)
+---------------------*/
+.btn-primary {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: var(--color-primary); /* Azul Icesi */
+    color: white !important;
+    text-decoration: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: background-color 0.2s, transform 0.1s;
+    text-align: center;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-dark); /* Azul Oscuro Icesi */
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* ------------------
+    FOOTER / NAVBAR INFERIOR (Ajustado para usar colores Icesi)
+---------------------*/
+footer {
+    margin-top: auto; /* Empuja el footer hacia abajo */
+    width: 100%;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: #ffffff; /* Blanco */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid var(--color-light-gray); /* Gris 2 */
+    padding: 8px 0 10px;
+    z-index: 1000;
+}
+
+.bottom-nav a {
+    color: var(--color-disabled); /* Gris 1 (Texto inactivo) */
+    text-decoration: none;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 64px;
+    transition: color .15s ease;
+}
+
+.bottom-nav a img {
+    width: 22px;
+    height: 22px;
+    display: block;
+    object-fit: contain;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+/* Pantalla actual - ACTIVA */
+.bottom-nav a.active {
+    color: var(--color-primary); /* Azul Icesi */
+}
+/* Filtro para hacer que los íconos se vean azules Icesi */
+.bottom-nav a.active img {
+    filter: invert(30%) sepia(90%) saturate(1900%) hue-rotate(240deg) brightness(100%) contrast(100%);
+}
+
+/* Hover */
+@media (hover:hover) {
+    .bottom-nav a:hover { color: var(--color-primary); } /* Azul Icesi */
+    .bottom-nav a:hover img {
+        transform: translateY(-2px) scale(1.05);
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+    }
+}
+
+/* Click/press pequeño feedback */
+.bottom-nav a:active img { transform: scale(0.96); }
+
+/* Accesibilidad: focus por teclado */
+.bottom-nav a:focus-visible {
+    outline: 2px solid var(--color-primary); /* Azul Icesi */
+    outline-offset: 4px;
+    border-radius: 8px;
+}

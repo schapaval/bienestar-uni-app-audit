@@ -1,0 +1,63 @@
+{% load static %}
+{% comment %}
+Componente para listar las inscripciones de un Estudiante.
+Recibe: inscripciones (queryset de InscripcionDeporte)
+{% endcomment %}
+
+<div class="activity-list">
+  {% for inscripcion in inscripciones %}
+
+  {% comment %}
+  Usamos la imagen del deporte como fondo de la tarjeta (opcional) o nos quedamos con la versión limpia.
+  Nos quedaremos con la versión limpia y elegante.
+  {% endcomment %}
+
+  <div class="inscription-card">
+
+    <!-- Información Principal -->
+    <div class="activity-details">
+      <h4 class="activity-title">
+        {{ inscripcion.horario.deporte.nombre }}
+      </h4>
+      <p class="activity-meta">
+        <!-- Icono de Día y Horario -->
+        <i class="fa-solid fa-calendar-day"></i>
+        {{ inscripcion.horario.dia }} de {{ inscripcion.horario.horario }}
+      </p>
+      <p class="activity-meta">
+        <!-- Icono de Ubicación -->
+        <i class="fa-solid fa-location-dot"></i>
+        Lugar: {{ inscripcion.horario.espacio }}
+      </p>
+      <p class="activity-meta">
+        <!-- Icono de Profesor -->
+        <i class="fa-solid fa-chalkboard-user"></i>
+        Profesor: {{ inscripcion.horario.profesor }}
+      </p>
+    </div>
+
+    <!-- Acciones/Estado -->
+    <div class="activity-actions">
+      {% if inscripcion.estado == 'Activa' %}
+
+      <span class="status-badge status-{{ inscripcion.estado|lower }}">Activa</span>
+
+      <!-- Botón de Evaluación (solo si evaluada es False) -->
+      {% if not inscripcion.evaluada %}
+      <a href="{% url 'evaluacion:evaluar' %}" class="btn btn-action btn-evaluar">
+        <i class="fa-solid fa-star"></i> Opinar
+      </a>
+      {% endif %}
+
+      <!-- Botón de Cancelación (Gris y deshabilitado por ahora) -->
+      <button class="btn btn-action btn-secondary disabled" title="Función de cancelación no implementada aún">
+        <i class="fa-solid fa-times"></i> Cancelar
+      </button>
+      {% else %}
+      <!-- Mostrar el estado si no es Activa (Cancelada, Completada, etc.) -->
+      <span class="status-badge status-{{ inscripcion.estado|lower }}">{{ inscripcion.estado }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>

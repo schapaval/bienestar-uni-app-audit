@@ -1,0 +1,184 @@
+/* ——— Base ——— */
+body {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background-color: #f4f7ff; /* Fondo muy claro, similar a Blanco (#ffffff) */
+}
+
+/* ——— Header ——— */
+.header {
+    background: #000000; /* Azul Icesi */
+    padding: 10px;
+    text-align: left;
+}
+.header .logo {
+    height: 40px;
+}
+
+/* ——— Hero (banner) ——— */
+.hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+.hero-img {
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    display: block;
+}
+/* Desktop: un poco más bajo para no “abrumar” */
+@media (min-width: 1024px) {
+    .hero-img { max-height: 300px; }
+}
+
+/* ——— Secciones ——— */
+.section {
+    padding: 15px;
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.section-header h2 {
+    font-size: 18px;
+}
+.section-header a {
+    font-size: 14px;
+    color: #5454e9; /* Azul Icesi */
+    text-decoration: none;
+}
+
+/* ——— Tarjetas ——— */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.card {
+    background: #ffffff; /* Blanco */
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+/* Imagen con proporción fija */
+.card img {
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid #cecfd4; /* Gris 2 */
+}
+
+/* Desktop: centra el contenido y hace las cards más compactas */
+@media (min-width: 1024px) {
+    .section {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+    .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card img {
+        aspect-ratio: 16 / 12;
+    }
+}
+
+/* Texto y botón */
+.card h3 {
+    font-size: 16px;
+    margin: 10px 12px 0;
+}
+
+/* ——— Estilos del Botón de Acción (Conoce más / Inscripción) ——— */
+.btn-primary {
+    display: block;
+    width: 100%;
+    padding: 10px 15px;
+    background-color: #5454e9; /* Azul Icesi */
+    color: #ffffff; /* Blanco */
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    /* Margen para separarlo del título dentro de la card */
+    margin: 10px 12px 14px;
+    /* Ajustamos el ancho para que respete el margen de la card */
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+}
+
+.btn-primary:hover {
+    /* Un tono más oscuro de Azul Icesi para el hover */
+    background-color: #4040d8;
+}
+
+
+/* ——— Bottom Nav con ICONOS ——— */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: #ffffff; /* Blanco */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid #cecfd4; /* Gris 2 */
+    padding: 8px 0 10px;
+    z-index: 1000;
+}
+
+/* ---- Estados del navbar ---- */
+.bottom-nav a {
+    color: #88898c; /* Gris 1 (Texto inactivo) */
+    text-decoration: none;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 64px;
+    transition: color .15s ease;
+}
+
+.bottom-nav a img {
+    width: 22px;
+    height: 22px;
+    display: block;
+    object-fit: contain;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+/* Pantalla actual */
+.bottom-nav a.active {
+    color: #5454e9; /* Azul Icesi */
+}
+/* Filtro de color ajustado para que los íconos se vean en Azul Icesi */
+.bottom-nav a.active img {
+    filter: invert(30%) sepia(90%) saturate(1900%) hue-rotate(240deg) brightness(100%) contrast(100%);
+}
+
+/* Hover (visible sobre todo en desktop) */
+@media (hover:hover) {
+    .bottom-nav a:hover { color: #5454e9; } /* Azul Icesi */
+    .bottom-nav a:hover img {
+        transform: translateY(-2px) scale(1.05);
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+    }
+}
+
+/* Click/press pequeño feedback */
+.bottom-nav a:active img { transform: scale(0.96); }
+
+/* Accesibilidad: focus por teclado */
+.bottom-nav a:focus-visible {
+    outline: 2px solid #5454e9; /* Azul Icesi */
+    outline-offset: 4px;
+    border-radius: 8px;
+}

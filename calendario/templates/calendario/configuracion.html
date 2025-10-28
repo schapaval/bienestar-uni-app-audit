@@ -1,0 +1,221 @@
+<!-- calendario/templates/calendario/configuracion.html -->
+{% extends 'calendario/base_calendario.html' %}
+{% load static %}
+
+{% block content %}
+<div class="config-container">
+    <div class="config-header">
+        <h1><i class="fas fa-cog"></i> Configuración del Calendario</h1>
+        <a href="{% url 'calendario:calendario_principal' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Calendario
+        </a>
+    </div>
+
+    <form method="post" class="config-form">
+        {% csrf_token %}
+
+        <div class="config-section">
+            <h2><i class="fas fa-eye"></i> Vista Preferida</h2>
+            <div class="config-group">
+                <label for="vista_por_defecto">Vista por defecto al abrir el calendario:</label>
+                <select name="vista_por_defecto" id="vista_por_defecto" class="form-select">
+                    <option value="mes" {% if config.vista_por_defecto == 'mes' %}selected{% endif %}>Vista Mensual</option>
+                    <option value="semana" {% if config.vista_por_defecto == 'semana' %}selected{% endif %}>Vista Semanal</option>
+                    <option value="dia" {% if config.vista_por_defecto == 'dia' %}selected{% endif %}>Vista Diaria</option>
+                    <option value="agenda" {% if config.vista_por_defecto == 'agenda' %}selected{% endif %}>Vista Agenda</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h2><i class="fas fa-filter"></i> Filtros de Eventos</h2>
+            <div class="filters-grid">
+                <label class="config-checkbox">
+                    <input type="checkbox" name="mostrar_deportes" {% if config.mostrar_deportes %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    <span class="filter-label">
+                        <span class="color-indicator" style="background-color: #5454e9;"></span>
+                        Mostrar actividades deportivas
+                    </span>
+                </label>
+
+                <label class="config-checkbox">
+                    <input type="checkbox" name="mostrar_psicologia" {% if config.mostrar_psicologia %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    <span class="filter-label">
+                        <span class="color-indicator" style="background-color: #ec4899;"></span>
+                        Mostrar citas psicológicas
+                    </span>
+                </label>
+
+                <label class="config-checkbox">
+                    <input type="checkbox" name="mostrar_psu" {% if config.mostrar_psu %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    <span class="filter-label">
+                        <span class="color-indicator" style="background-color: #e9683b;"></span>
+                        Mostrar proyectos sociales (PSU)
+                    </span>
+                </label>
+
+                <label class="config-checkbox">
+                    <input type="checkbox" name="mostrar_cad" {% if config.mostrar_cad %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    <span class="filter-label">
+                        <span class="color-indicator" style="background-color: #865cf0;"></span>
+                        Mostrar actividades CAD
+                    </span>
+                </label>
+
+                <label class="config-checkbox">
+                    <input type="checkbox" name="mostrar_personales" {% if config.mostrar_personales %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    <span class="filter-label">
+                        <span class="color-indicator" style="background-color: #4cb979;"></span>
+                        Mostrar eventos personales
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h2><i class="fas fa-bell"></i> Notificaciones</h2>
+            <div class="config-group">
+                <label class="config-checkbox">
+                    <input type="checkbox" name="notificaciones_activas" {% if config.notificaciones_activas %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    Activar notificaciones de recordatorio
+                </label>
+
+                <div class="config-subgroup">
+                    <label for="recordatorio_eventos">Recordatorio de eventos (minutos antes):</label>
+                    <input type="number" name="recordatorio_eventos" id="recordatorio_eventos"
+                           value="{{ config.recordatorio_eventos }}" min="0" max="1440" class="form-input">
+                    <small>0 = Sin recordatorio, máximo 1440 minutos (24 horas)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="config-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Guardar Configuración
+            </button>
+            <a href="{% url 'calendario:calendario_principal' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .config-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .config-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .config-section {
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .config-section h2 {
+        margin: 0 0 20px 0;
+        color: var(--primary-color);
+        font-size: 1.3rem;
+    }
+
+    .config-group {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .config-subgroup {
+        margin-left: 30px;
+        padding: 15px;
+        background: var(--hover-color);
+        border-radius: 8px;
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .config-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        padding: 10px;
+        border-radius: 8px;
+        transition: background-color 0.3s ease;
+    }
+
+    .config-checkbox:hover {
+        background: var(--hover-color);
+    }
+
+    .filter-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .color-indicator {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .form-select,
+    .form-input {
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        max-width: 300px;
+    }
+
+    .form-select:focus,
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(84, 84, 233, 0.1);
+    }
+
+    .config-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+        .config-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .config-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}

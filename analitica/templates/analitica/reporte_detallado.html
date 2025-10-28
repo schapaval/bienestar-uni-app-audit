@@ -1,0 +1,291 @@
+<!-- analitica/templates/analitica/reporte_detallado.html -->
+{% extends 'analitica/base_analitica.html' %}
+{% load static %}
+
+{% block title %}{{ titulo }} - Bienestar ICESI{% endblock %}
+
+{% block content %}
+<style>
+    .reporte-container {
+        max-width: 1000px;
+        margin: 20px auto 80px auto;
+        padding: 0 15px;
+    }
+
+    .reporte-header {
+        margin-bottom: 30px;
+    }
+
+    .filtros-section {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+    }
+
+    .actividades-lista {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    .lista-header {
+        background: #5454e9;
+        color: white;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr;
+        gap: 15px;
+        font-weight: 600;
+    }
+
+    .actividad-fila {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr;
+        gap: 15px;
+        padding: 20px;
+        border-bottom: 1px solid #f0f0f0;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .actividad-fila:hover {
+        background: #f8fafc;
+    }
+
+    .actividad-fila:last-child {
+        border-bottom: none;
+    }
+
+    .actividad-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .actividad-imagen {
+        width: 50px;
+        height: 50px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    .actividad-detalles h4 {
+        margin: 0 0 5px 0;
+        color: #5454e9;
+        font-size: 1rem;
+    }
+
+    .actividad-meta {
+        font-size: 0.8rem;
+        color: #88898c;
+        margin: 0;
+    }
+
+    .inscritos-count {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #4cb979;
+        text-align: center;
+        margin: 0;
+    }
+
+    .ranking-badge {
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .badge-top {
+        color: #4cb979;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #88898c;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .pagination-btn {
+        padding: 10px 15px;
+        border: 1px solid #cecfd4;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #5454e9;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .pagination-btn:hover {
+        background: #5454e9;
+        color: white;
+    }
+
+    .pagination-btn.active {
+        background: #5454e9;
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .lista-header, .actividad-fila {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .lista-header {
+            display: none;
+        }
+
+        .actividad-info {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="reporte-container">
+
+    <!-- Header -->
+    <div class="reporte-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <a href="{% url 'analitica:dashboard_popularidad' %}" style="display: inline-flex; align-items: center; gap: 8px; color: #5454e9; text-decoration: none;">
+                <i class="fa-solid fa-arrow-left"></i>
+                Volver al Dashboard
+            </a>
+            {% if tipo_actividad == 'deporte' %}
+            <a href="{% url 'analitica:reporte_comparativo' 'deporte' %}" class="ver-todo-btn">
+                Ver Comparativo <i class="fa-solid fa-chart-bar"></i>
+            </a>
+            {% elif tipo_actividad == 'psu' %}
+            <a href="{% url 'analitica:reporte_comparativo' 'psu' %}" class="ver-todo-btn">
+                Ver Comparativo <i class="fa-solid fa-chart-bar"></i>
+            </a>
+            {% elif tipo_actividad == 'cad' %}
+            <a href="{% url 'analitica:reporte_comparativo' 'cad' %}" class="ver-todo-btn">
+                Ver Comparativo <i class="fa-solid fa-chart-bar"></i>
+            </a>
+            {% endif %}
+        </div>
+        <h2 style="color: #5454e9; margin: 0; text-align: center;">
+            {% if tipo_actividad == 'deporte' %}
+            <i class="fa-solid fa-futbol"></i>
+            {% elif tipo_actividad == 'psu' %}
+            <i class="fa-solid fa-hands-helping"></i>
+            {% elif tipo_actividad == 'cad' %}
+            <i class="fa-solid fa-palette"></i>
+            {% endif %}
+            {{ titulo }}
+        </h2>
+        <p style="color: #88898c; text-align: center; margin: 10px 0 0 0;">
+            Lista completa de actividades ordenadas por popularidad
+        </p>
+    </div>
+
+    <!-- Información de la Categoría -->
+    <div class="filtros-section">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div style="text-align: center;">
+                <h4 style="color: #5454e9; margin: 0 0 5px 0;">{{ stats.total }}</h4>
+                <p style="color: #88898c; margin: 0; font-size: 0.9rem;">Total Actividades</p>
+            </div>
+            <div style="text-align: center;">
+                <h4 style="color: #4cb979; margin: 0 0 5px 0;">{{ stats.max_inscritos }}</h4>
+                <p style="color: #88898c; margin: 0; font-size: 0.9rem;">Máx. Inscritos</p>
+            </div>
+            <div style="text-align: center;">
+                <h4 style="color: #5454e9; margin: 0 0 5px 0;">{{ stats.min_inscritos }}</h4>
+                <p style="color: #88898c; margin: 0; font-size: 0.9rem;">Mín. Inscritos</p>
+            </div>
+            <div style="text-align: center;">
+                <h4 style="color: #5454e9; margin: 0 0 5px 0;">{{ stats.promedio_inscritos }}</h4>
+                <p style="color: #88898c; margin: 0; font-size: 0.9rem;">Promedio</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Actividades -->
+    <div class="actividades-lista">
+        <div class="lista-header">
+            <div>Actividad</div>
+            <div style="text-align: center;">Inscritos</div>
+            <div style="text-align: center;">Ranking</div>
+        </div>
+
+        {% if actividades %}
+        {% for actividad in actividades %}
+        <div class="actividad-fila">
+            <div class="actividad-info">
+                <img src="{% static actividad.imagen_url %}"
+                     alt="{{ actividad.nombre }}"
+                     class="actividad-imagen"
+                     onerror="this.src='{% get_static_prefix %}analitica/img/default_activity.png'">
+                <div class="actividad-detalles">
+                    <h4>{{ actividad.nombre }}</h4>
+                    <p class="actividad-meta">
+                        {% if actividad.tipo == 'deporte' %}
+                        <span class="badge badge-deporte">Deporte</span>
+                        {% if actividad.horarios %}
+                        {{ actividad.horarios.0.dia }} {{ actividad.horarios.0.horario }}
+                        {% endif %}
+                        {% elif actividad.tipo == 'psu' %}
+                        <span class="badge badge-psu">PSU</span>
+                        {{ actividad.fecha|date:"d/m/Y" }}
+                        {% if actividad.cupo_maximo > 0 %}
+                        • {{ actividad.porcentaje_ocupacion }}% ocupado
+                        {% endif %}
+                        {% elif actividad.tipo == 'cad' %}
+                        <span class="badge badge-cad">CAD</span>
+                        <span class="badge {% if actividad.tipo_actividad == 'Artistica' %}badge-artistica{% else %}badge-deportiva{% endif %}">
+                                    {{ actividad.tipo_actividad }}
+                                </span>
+                        {% if actividad.horarios %}
+                        {{ actividad.horarios.0.dia }} {{ actividad.horarios.0.horario }}
+                        {% endif %}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div>
+                <h4 class="inscritos-count">{{ actividad.total_inscritos }}</h4>
+                <p style="text-align: center; color: #88898c; margin: 5px 0 0 0; font-size: 0.8rem;">inscritos</p>
+            </div>
+            <div class="ranking-badge">
+                <span class="badge-top">#{{ forloop.counter }}</span>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-chart-line" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+            <h3>No hay actividades disponibles</h3>
+            <p>No se encontraron datos para esta categoría</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Información Adicional -->
+    {% if actividades %}
+    <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin-top: 30px;">
+        <h4 style="color: #5454e9; margin-top: 0;">
+            <i class="fa-solid fa-circle-info"></i>
+            Información del Reporte
+        </h4>
+        <p style="color: #666; margin: 10px 0 0 0; font-size: 0.9rem;">
+            Este reporte muestra todas las actividades de {{ tipo_actividad|title }} ordenadas por número de inscritos.
+            Las actividades en las primeras posiciones son las más populares entre los estudiantes.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Actividades CADI{% endblock %}
+{% block content %}
+<h1>Actividades CADI</h1>
+<p class="lead">Listado de eventos publicados.</p>
+
+<section class="stack list">
+  {% for a in actividades %}
+    <article class="card item">
+      <h2>{{ a.titulo }}</h2>
+      <div class="meta">
+        <span><strong>Lugar:</strong> {{ a.lugar }}</span>
+        <span><strong>Fecha:</strong> {{ a.inicio|date:"Y-m-d" }}</span>
+        <span><strong>Hora:</strong> {{ a.inicio|time:"H:i" }}</span>
+        <span><strong>Categoría:</strong> {{ a.get_categoria_display }}</span>
+      </div>
+      <p>{{ a.descripcion }}</p>
+    </article>
+  {% empty %}
+    <article class="card"><p>No hay actividades publicadas.</p></article>
+  {% endfor %}
+</section>
+{% endblock %}

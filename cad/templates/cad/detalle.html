@@ -1,0 +1,121 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle: {{ actividad.nombre }} - CAD</title>
+  <!-- Estilos base CAD -->
+  <link rel="stylesheet" href="{% static 'cad/css/styles.css' %}">
+  <!-- Estilos específicos de la página de detalle CAD -->
+  <link rel="stylesheet" href="{% static 'cad/css/detalle_cad.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Iconos Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="detalle-container">
+
+  <!-- Contenedor para mensajes de Django -->
+  {% if messages %}
+  <div class="message-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      <i class="fa-solid fa-circle-info"></i> {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Banner/Imagen de la Actividad -->
+  <img src="{% static actividad.imagen_url %}" alt="Imagen de {{ actividad.nombre }}" class="banner-detalle">
+
+  <!-- Detalles de la Actividad -->
+  <div class="detalle-header">
+    <h1>{{ actividad.nombre }}</h1>
+  </div>
+
+  <div class="detalle-info">
+    <p>
+      <strong>Tipo:</strong> {{ actividad.get_tipo_display }}
+    </p>
+    <p>{{ actividad.descripcion }}</p>
+  </div>
+
+  <!-- Sección de Horarios Disponibles -->
+  <div class="horarios-section">
+    <h2>Horarios disponibles para inscripción</h2>
+
+    {% if horarios %}
+    <div class="horario-list">
+      {% for horario in horarios %}
+
+      <!-- Verifica si el usuario ya está inscrito en este horario -->
+      {% if horario.id in horarios_inscritos_ids %}
+      <div class="horario-card inscrito-disabled">
+        {% else %}
+        <div class="horario-card">
+          {% endif %}
+
+          <div class="horario-details">
+            <!-- Fila 1: Día y Horario principal -->
+            <div class="horario-main">
+              <span class="dia-label">{{ horario.dia }}</span>
+              <span class="horario-time">{{ horario.horario }}</span>
+            </div>
+
+            <!-- Fila 2: Espacio y Profesor -->
+            <div class="horario-meta">
+              <p><strong>Espacio:</strong> {{ horario.espacio }}</p>
+              <p><strong>Profesor:</strong> {{ horario.profesor }}</p>
+            </div>
+          </div>
+
+          <!-- Contenedor de Acciones (Botones) -->
+          <div class="horario-actions">
+
+            {% if horario.id in horarios_inscritos_ids %}
+            <button class="btn-action btn-inscripcion-horario disabled" disabled>
+              <i class="fa-solid fa-check"></i> Inscrito
+            </button>
+            {% else %}
+            <!-- FORMULARIO DE INSCRIPCIÓN -->
+            <form method="POST" action="{% url 'cad:inscribir_horario' horario.id %}">
+              {% csrf_token %}
+              <!-- Botón de Inscripción (Turquesa CAD) -->
+              <button type="submit" class="btn-action btn-inscripcion-horario">Inscribirme</button>
+            </form>
+            {% endif %}
+
+          </div>
+        </div>
+
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="no-horarios">
+        Actualmente no hay horarios disponibles para {{ actividad.nombre }}. ¡Pronto anunciaremos nuevas fechas!
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Botón de regreso -->
+    <a href="{% url 'cad:lista_actividades' %}" class="btn-primary" style="display: block; width: fit-content; margin: 30px auto; background-color: #88898c;">
+      <i class="fa-solid fa-arrow-left"></i> Volver a Actividades CAD
+    </a>
+  </div>
+
+  <!-- Navbar inferior -->
+  <footer>
+    {% include 'includes/navbar_inferior.html' %}
+  </footer>
+
+</body>
+</html>

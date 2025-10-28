@@ -1,0 +1,371 @@
+/* * Estilos específicos para el Manager
+ * Ajustados para una estética limpia, profesional y coherente con ICESI.
+ */
+
+:root {
+    /* Colores ICESI */
+    --background: #f4f6f9; /* Gris muy suave, mejor que blanco puro para fondo */
+    --card: #ffffff;       /* Blanco ICESI */
+    --line: #cecfd4;       /* Gris 2, para líneas y bordes */
+    --text-color: #212529; /* Texto oscuro */
+    --text-muted: #88898c; /* Gris 1, para texto secundario */
+
+    /* Colores primarios */
+    --primary: #5454e9;     /* Azul Icesi */
+    --primary-dark: #3a3ad0; /* Derivado para hover/activo */
+    --success: #4cb979;     /* Verde Icesi */
+    --error: #e9683b;       /* Naranja Icesi (para errores) */
+    --warning: #e4eb60;     /* Amarillo Icesi */
+
+    /* Estilos de sombra */
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+}
+
+/* ------------------- ESTRUCTURA BASE ------------------- */
+body {
+    background-color: var(--background);
+    color: var(--text-color);
+    margin: 0;
+    padding-top: 60px; /* Espacio para el header fijo */
+    padding-bottom: 70px; /* Espacio para el footer fijo */
+    font-family: Arial, sans-serif;
+}
+
+.manager-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+
+.page-title {
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--line);
+    font-weight: 800;
+}
+
+/* ------------------- HEADER Y FOOTER FIJO ------------------- */
+
+.top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #000000; /* Barra negra */
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    box-shadow: var(--shadow-md);
+    z-index: 1000;
+}
+.top-header .logo {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #ffffff;
+}
+.top-header .logo span {
+    color: var(--primary); /* Resaltar ICESI en Azul */
+}
+
+/* Footer de navegación principal (mantener estética de la app principal) */
+.main-nav-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--card);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 60px;
+    z-index: 1000;
+}
+
+.main-nav-footer a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.75rem;
+    transition: color 0.2s;
+}
+
+.main-nav-footer a:hover, .main-nav-footer a.is-active {
+    color: var(--primary);
+}
+
+.main-nav-footer a .fas {
+    font-size: 1.3rem;
+    margin-bottom: 3px;
+}
+
+
+/* ------------------- NAVEGACIÓN DE PESTAÑAS ------------------- */
+
+.manager-tabs {
+    display: flex;
+    margin-bottom: 25px;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--line);
+    background-color: var(--card);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    padding: 5px;
+}
+.manager-tabs .tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-grow: 1;
+    text-align: center;
+    margin: 0 2px;
+}
+.manager-tabs .tab:hover {
+    background-color: #f1f1f1;
+}
+.manager-tabs .tab.is-active {
+    color: var(--card);
+    background-color: var(--primary); /* Pestaña activa con el color de marca */
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+
+/* ------------------- SECCIONES DE FORMULARIO (CARDS) ------------------- */
+.form-section {
+    display: none;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-lg); /* Elevación para un look profesional */
+}
+.form-section.is-active {
+    display: block;
+}
+.form-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line); /* Línea punteada sutil */
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+.form-section h2 .fas {
+    margin-right: 10px;
+    color: var(--primary);
+}
+
+
+/* ------------------- GRID Y CAMPOS ------------------- */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 30px;
+}
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+.form-field label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+.form-field input, .form-field select {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--text-color);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+    font-size: 1rem;
+}
+.form-field input:focus, .form-field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(84, 84, 233, 0.3); /* Anillo de foco con Azul Icesi */
+    background: #fff;
+}
+.form-field small {
+    margin-top: 5px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.assistance-field {
+    display: none;
+}
+
+
+/* ------------------- BOTÓN ------------------- */
+.btn-submit {
+    grid-column: 1 / -1;
+    padding: 15px 30px;
+    background-color: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: background-color 0.3s, transform 0.1s, box-shadow 0.3s;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(84, 84, 233, 0.4);
+}
+.btn-submit:hover:not(:disabled) {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(84, 84, 233, 0.5);
+}
+.btn-submit:disabled {
+    background-color: #adb5bd;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+
+/* ------------------- MENSAJES DE ESTADO (Alertas) ------------------- */
+.message-container {
+    position: fixed;
+    top: 80px; /* Debajo del header */
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    max-width: 90%;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    min-width: 250px;
+    max-width: 350px;
+    opacity: 0;
+    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+    transform: translateX(100%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.alert.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.alert.success {
+    background-color: var(--success);
+    color: #fff;
+}
+.alert.error {
+    background-color: var(--error);
+    color: #fff;
+}
+.alert.warning {
+    background-color: var(--warning);
+    color: var(--text-color);
+}
+
+
+/* ------------------- ADAPTABILIDAD MÓVIL ------------------- */
+@media (max-width: 768px) {
+    .manager-container {
+        margin: 10px auto;
+        padding: 0 10px;
+    }
+    .form-section {
+        padding: 20px 15px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr; /* Una columna en móvil */
+    }
+    .btn-submit {
+        font-size: 1rem;
+    }
+    /* Pestañas para móvil: desplazamiento horizontal */
+    .manager-tabs {
+        flex-wrap: nowrap;
+        overflow-x: scroll;
+        justify-content: flex-start;
+    }
+    .manager-tabs .tab {
+        flex-grow: 0;
+        flex-shrink: 0;
+    }
+
+    /* Estilos para los nuevos campos de fecha */
+    .field-help {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 4px;
+        font-style: italic;
+    }
+
+    .form-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+    }
+
+    /* Estados de torneo */
+    .estado-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .estado-inscripciones_abiertas {
+        background: rgba(76, 185, 121, 0.1);
+        color: var(--icesi-green);
+        border: 1px solid rgba(76, 185, 121, 0.3);
+    }
+
+    .estado-inscripciones_cerradas {
+        background: rgba(136, 137, 140, 0.1);
+        color: var(--icesi-gray1);
+        border: 1px solid rgba(136, 137, 140, 0.3);
+    }
+
+    .estado-en_progreso {
+        background: rgba(84, 84, 233, 0.1);
+        color: var(--icesi-blue);
+        border: 1px solid rgba(84, 84, 233, 0.3);
+    }
+
+    .estado-finalizado {
+        background: rgba(233, 104, 59, 0.1);
+        color: var(--icesi-orange);
+        border: 1px solid rgba(233, 104, 59, 0.3);
+    }
+
+    .estado-cancelado {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+}

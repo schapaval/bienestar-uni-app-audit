@@ -1,0 +1,176 @@
+/* Fuente y fondo general */
+body{
+  margin: 0px;
+  background-color: #EBF4FF;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.container {
+  background-color:#EBF4FF;
+  padding-top: 7%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;   
+}
+.cont{
+  box-shadow: #111;
+  width: 60%;
+  background-color: #F4F9FF;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  border-radius: 15px;
+
+}
+
+.superior{
+    display: flex;
+    border-left: #E9683A solid 2px;
+
+}
+
+
+header {
+    background: #000;
+    padding: 10px;
+    text-align: left;
+    position: absolute;
+    width: 100%;
+    
+}
+
+/* Panel izquierdo (sidebar) */
+.sidebar {
+  background-color: #eef3ff;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+.user {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+.rol {
+  color: #4256ff;
+  margin: 0;
+  font-size: 1.4em;
+}
+
+.nombre {
+  margin: 0;
+  font-weight: bold;
+}
+
+.gustos, .apoyo {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.gustos li, .apoyo li {
+  padding: 6px 0;
+  font-size: 0.95em;
+}
+
+/* Panel derecho (contenido) */
+.content {
+  padding: 30px;
+}
+
+.content h2 {
+  margin-top: 0;
+  font-size: 1.5em;
+}
+
+/* Caja de actividad */
+.actividad {
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 800px;
+}
+
+.actividad-img {
+  width: 300px;
+  height: 200px;
+  object-fit: cover;
+}
+
+.actividad-info {
+  padding: 15px;
+  font-size: 0.95em;
+  color: #555;
+}
+
+/* ——— Bottom Nav con ICONOS (lo único nuevo) ——— */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: #fff;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid #ddd;
+    padding: 8px 0 10px;
+    z-index: 1000;
+}
+
+/* ---- Estados del navbar ---- */
+.bottom-nav a {
+    color: #111;
+    text-decoration: none;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 64px;
+    transition: color .15s ease;
+}
+
+.bottom-nav a img {
+    width: 22px;
+    height: 22px;
+    display: block;
+    object-fit: contain;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+/* Pantalla actual */
+.bottom-nav a.active {
+    color: #5a5de0;
+}
+/* Si tus íconos son negros (PNG/SVG), este “filter” los tinta púrpura-azul */
+.bottom-nav a.active img {
+    filter: brightness(0) saturate(100%) invert(37%) sepia(73%) saturate(2213%)
+    hue-rotate(232deg) brightness(94%) contrast(92%);
+}
+
+/* Hover (visible sobre todo en desktop) */
+@media (hover:hover) {
+    .bottom-nav a:hover { color: #5a5de0; }
+    .bottom-nav a:hover img {
+        transform: translateY(-2px) scale(1.05);
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+    }
+}
+
+/* Click/press pequeño feedback */
+.bottom-nav a:active img { transform: scale(0.96); }
+
+/* Accesibilidad: focus por teclado */
+.bottom-nav a:focus-visible {
+    outline: 2px solid #5a5de0;
+    outline-offset: 4px;
+    border-radius: 8px;
+}

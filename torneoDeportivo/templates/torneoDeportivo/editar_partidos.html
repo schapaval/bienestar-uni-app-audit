@@ -1,0 +1,334 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Partidos - {{ torneo_nombre }}</title>
+    <link rel="stylesheet" href="{% static 'torneoDeportivo/css/torneo_styles.css' %}">
+    <link rel="stylesheet" href="{% static 'torneoDeportivo/css/editar_partidos.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<div class="container-narrow">
+
+    <!-- Hero Card -->
+    <section class="hero-card">
+        <img
+                class="hero-bg"
+                src="{% static 'torneoDeportivo/img/hero-copa.png' %}"
+                alt="Banner Copa ICESI"
+                onerror="this.style.display='none'; this.closest('.hero-card').style.backgroundColor='#1a1a1a';"
+        />
+        <h1 class="hero-title">Editar Partidos - {{ torneo_nombre }}</h1>
+    </section>
+
+    <!-- Navegación -->
+    <nav class="tabs">
+        {% url 'torneoDeportivo:torneo_partidos' torneo_slug=torneo_slug as partidos_url %}
+        {% url 'torneoDeportivo:torneo_tabla' torneo_slug=torneo_slug as tabla_url %}
+        {% url 'torneoDeportivo:torneo_estadisticas' torneo_slug=torneo_slug as estadisticas_url %}
+        {% url 'torneoDeportivo:torneo_editar_partidos' torneo_slug=torneo_slug as editar_url %}
+
+        <a href="{{ partidos_url }}?fase={{ current_fase|urlencode }}" class="tab">Partidos</a>
+        <a href="{{ tabla_url }}?fase={{ current_fase|urlencode }}" class="tab">Tabla</a>
+        <a href="{{ estadisticas_url }}?fase={{ current_fase|urlencode }}" class="tab">Estadísticas</a>
+        <a href="{{ editar_url }}?fase={{ current_fase|urlencode }}" class="tab is-active">Editar</a>
+    </nav>
+
+    <!-- Selector de Fase -->
+    <div class="stage-header">
+        <label for="fase-select" class="sr-only">Seleccionar Fase del Torneo</label>
+        <select id="fase-select" class="fase-selector">
+            {% for fase_option in all_fases %}
+            <option value="{{ fase_option }}" {% if fase_option == current_fase %}selected{% endif %}>
+                {{ fase_option }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="content">
+        {% if error %}
+        <div class="error-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="editar-header">
+            <h2><i class="fas fa-edit"></i> Edición Rápida de Resultados</h2>
+            <p class="subtitle">Actualiza marcadores y estados en tiempo real</p>
+        </div>
+
+        {% if partidos %}
+        <div class="partidos-list">
+            {% for partido in partidos %}
+            <div class="partido-card" data-partido-id="{{ partido.id }}">
+                <div class="partido-header">
+                    <span class="partido-fecha">{{ partido.fecha }}</span>
+                    {% if partido.hora %}
+                    <span class="partido-hora">{{ partido.hora }}</span>
+                    {% endif %}
+                    {% if partido.grupo %}
+                    <span class="partido-grupo">{{ partido.grupo }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="partido-body">
+                    <!-- Equipo Local -->
+                    <div class="equipo-info">
+                        <div class="equipo-avatar">
+                            {% if partido.equipo_local.logo_url %}
+                            <img src="{% static partido.equipo_local.logo_url %}" alt="{{ partido.equipo_local.nombre }}" class="team-avatar">
+                            {% else %}
+                            <div class="team-avatar team-avatar--fallback">
+                                {{ partido.equipo_local.nombre|slice:":2"|upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <span class="equipo-nombre">{{ partido.equipo_local.nombre }}</span>
+                    </div>
+
+                    <!-- Marcador -->
+                    <div class="marcador-editor">
+                        <input type="number"
+                               class="marcador-input local"
+                               value="{{ partido.marcador_local|default:'' }}"
+                               min="0"
+                               placeholder="0"
+                               data-partido="{{ partido.id }}"
+                               data-equipo="local">
+                        <span class="marcador-separador">-</span>
+                        <input type="number"
+                               class="marcador-input visitante"
+                               value="{{ partido.marcador_visitante|default:'' }}"
+                               min="0"
+                               placeholder="0"
+                               data-partido="{{ partido.id }}"
+                               data-equipo="visitante">
+                    </div>
+
+                    <!-- Equipo Visitante -->
+                    <div class="equipo-info">
+                        <span class="equipo-nombre">{{ partido.equipo_visitante.nombre }}</span>
+                        <div class="equipo-avatar">
+                            {% if partido.equipo_visitante.logo_url %}
+                            <img src="{% static partido.equipo_visitante.logo_url %}" alt="{{ partido.equipo_visitante.nombre }}" class="team-avatar">
+                            {% else %}
+                            <div class="team-avatar team-avatar--fallback">
+                                {{ partido.equipo_visitante.nombre|slice:":2"|upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado y Acciones -->
+                <div class="partido-footer">
+                    <div class="estado-selector">
+                        <select class="estado-select" data-partido="{{ partido.id }}">
+                            {% for value, label in ESTADO_CHOICES %}
+                            <option value="{{ value }}" {% if partido.estado == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <span class="estado-badge {{ partido.estado|lower }}">
+                            {{ partido.estado_display }}
+                        </span>
+                    </div>
+
+                    <button class="btn-guardar" data-partido="{{ partido.id }}">
+                        <i class="fas fa-save"></i>
+                        <span class="btn-text">Guardar</span>
+                    </button>
+                </div>
+
+                <!-- Mensaje de estado -->
+                <div class="mensaje-estado" id="mensaje-{{ partido.id }}"></div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <p>No hay partidos programados para la fase: <strong>{{ current_fase }}</strong></p>
+        </div>
+        {% endif %}
+    </main>
+
+</div>
+
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+<div style="height: 72px;"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Obtener el token CSRF de la manera correcta
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrfToken = getCookie('csrftoken');
+
+        const faseSelector = document.getElementById('fase-select');
+        const torneoSlug = '{{ torneo_slug }}';
+
+        // Cambio de fase
+        if (faseSelector) {
+            faseSelector.addEventListener('change', function() {
+                const selectedFase = this.value;
+                window.location.href = `/torneoDeportivo/${torneoSlug}/editar/?fase=${encodeURIComponent(selectedFase)}`;
+            });
+        }
+
+        // Guardar con botón
+        document.querySelectorAll('.btn-guardar').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const partidoId = this.dataset.partido;
+                guardarCambios(partidoId);
+            });
+        });
+
+        // También permitir guardar con Enter en los inputs
+        document.querySelectorAll('.marcador-input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const partidoId = this.dataset.partido;
+                    guardarCambios(partidoId);
+                }
+            });
+        });
+
+        function guardarCambios(partidoId) {
+            const partidoCard = document.querySelector(`[data-partido-id="${partidoId}"]`);
+            const marcadorLocalInput = partidoCard.querySelector('.marcador-input.local');
+            const marcadorVisitanteInput = partidoCard.querySelector('.marcador-input.visitante');
+            const estadoSelect = partidoCard.querySelector('.estado-select');
+
+            const marcadorLocal = marcadorLocalInput.value;
+            const marcadorVisitante = marcadorVisitanteInput.value;
+            const estado = estadoSelect.value;
+
+            const btnGuardar = partidoCard.querySelector('.btn-guardar');
+            const mensajeEstado = document.getElementById(`mensaje-${partidoId}`);
+
+            console.log('Datos a enviar:', {
+                partidoId,
+                marcadorLocal,
+                marcadorVisitante,
+                estado
+            });
+
+            // Validar que al menos haya cambios
+            if (!marcadorLocal && !marcadorVisitante && !estado) {
+                mostrarMensaje(mensajeEstado, 'error', 'No hay cambios para guardar');
+                return;
+            }
+
+            // Mostrar loading
+            btnGuardar.disabled = true;
+            btnGuardar.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span class="btn-text">Guardando...</span>';
+
+            // Limpiar mensajes anteriores
+            mensajeEstado.innerHTML = '';
+
+            // Preparar datos - usar URLSearchParams en lugar de FormData para mejor compatibilidad
+            const data = new URLSearchParams();
+            data.append('partido_id', partidoId);
+            data.append('marcador_local', marcadorLocal);
+            data.append('marcador_visitante', marcadorVisitante);
+            data.append('estado', estado);
+
+            // Enviar petición
+            fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: data
+            })
+                .then(response => {
+                    console.log('Respuesta recibida, status:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Datos recibidos:', data);
+                    if (data.status === 'success') {
+                        mostrarMensaje(mensajeEstado, 'success', data.message);
+
+                        // Actualizar badge de estado
+                        const estadoBadge = partidoCard.querySelector('.estado-badge');
+                        if (estadoBadge) {
+                            estadoBadge.textContent = data.partido.estado_display;
+                            estadoBadge.className = `estado-badge ${data.partido.estado.toLowerCase()}`;
+                        }
+
+                        // Actualizar visualmente los inputs si es necesario
+                        marcadorLocalInput.value = data.partido.marcador_local || '';
+                        marcadorVisitanteInput.value = data.partido.marcador_visitante || '';
+
+                    } else {
+                        mostrarMensaje(mensajeEstado, 'error', data.message || 'Error desconocido');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error en fetch:', error);
+                    mostrarMensaje(mensajeEstado, 'error', 'Error de conexión: ' + error.message);
+                })
+                .finally(() => {
+                    // Restaurar botón
+                    btnGuardar.disabled = false;
+                    btnGuardar.innerHTML = '<i class="fas fa-save"></i><span class="btn-text">Guardar</span>';
+                });
+        }
+
+        function mostrarMensaje(container, tipo, mensaje) {
+            const icon = tipo === 'success' ? 'fa-check' : 'fa-times';
+            const clase = tipo === 'success' ? 'mensaje-success' : 'mensaje-error';
+
+            container.innerHTML = `<div class="${clase}"><i class="fas ${icon}"></i> ${mensaje}</div>`;
+
+            // Ocultar mensaje después de 5 segundos
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Agregar CSRF token como meta tag para facilitar el acceso
+        if (!document.querySelector('meta[name="csrf-token"]')) {
+            const meta = document.createElement('meta');
+            meta.name = 'csrf-token';
+            meta.content = csrfToken;
+            document.head.appendChild(meta);
+        }
+    });
+</script>
+</body>
+</html>

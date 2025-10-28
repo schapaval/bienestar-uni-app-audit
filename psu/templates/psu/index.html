@@ -1,0 +1,114 @@
+{% load static %}
+{% load humanize %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividades PSU</title>
+    <!-- Se asume que estos estilos existen en la ruta estática general -->
+    <link rel="stylesheet" href="{% static 'deportes/css/styles.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Estilos específicos para la vista de listado (Ahora externos) -->
+    <link rel="stylesheet" href="{% static 'psu/css/psu_styles.css' %}">
+
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <img src="{% static 'deportes/img/logo-icesi.png' %}" alt="Logo ICESI" class="logo">
+</header>
+
+<!-- Hero Section -->
+<section class="hero hero-psu">
+    <!-- Asume que existe un banner específico para PSU, si no, usa un placeholder -->
+    <img src="{% static 'psu/img/Banner_PSU.png' %}" onerror="this.src='{% static 'deportes/img/Banner.png' %}'" alt="Banner PSU" class="hero-img">
+</section>
+
+<!-- Actividades Próximas -->
+<!-- psu/index.html - Sección de actividades próximas CORREGIDA -->
+<section class="section">
+    <div class="section-header">
+        <h2>Próximas Actividades de Bienestar Social</h2>
+    </div>
+    <div class="cards">
+        {% for actividad in proximas %}
+        <div class="card">
+            <!-- Usa la imagen de la actividad o el placeholder -->
+            <img src="{% static actividad.imagen_url %}" onerror="this.src='{% static 'psu/img/default_psu.png' %}'" alt="{{ actividad.nombre_actividad }}">
+            <h3>{{ actividad.nombre_actividad }}</h3>
+            <p><i class="fa-solid fa-calendar-day"></i> Fecha: <strong>{{ actividad.fecha|date:"j F Y"|capfirst }}</strong></p>
+
+            <!-- Mostrar badge si permite inscripción directa -->
+            {% if actividad.inscripcion_directa and actividad.tiene_cupos %}
+            <div class="badge-container" style="margin: 5px 12px;">
+                <span class="badge-success" style="font-size: 0.7rem; padding: 3px 6px;">
+                    <i class="fa-solid fa-user-plus"></i> Inscripción Directa
+                </span>
+            </div>
+            {% endif %}
+
+            <!-- Verificar que actividad.id exista antes de generar el enlace -->
+            {% if actividad.id %}
+            <a href="{% url 'psu:detalle_actividad' actividad.id %}" class="btn-primary">
+                {% if actividad.inscripcion_directa and actividad.tiene_cupos %}
+                Inscribirse
+                {% else %}
+                Ver Detalles y Contacto
+                {% endif %}
+            </a>
+            {% else %}
+            <button class="btn-primary" disabled style="background-color: #6b7280;">
+                No disponible
+            </button>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="no-data-message">No hay actividades de Bienestar Social programadas próximamente.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Actividades Pasadas (Opcional) -->
+<!-- Actividades Pasadas (Opcional) -->
+{% if pasadas %}
+<section class="section">
+    <div class="section-header">
+        <h2 class="actividades-pasadas">Actividades Anteriores</h2>
+    </div>
+    <div class="cards">
+        {% for actividad in pasadas %}
+        <div class="card pasada">
+            <img src="{% static actividad.imagen_url %}" onerror="this.src='{% static 'psu/img/default_psu.png' %}'" alt="{{ actividad.nombre_actividad }}">
+            <h3>{{ actividad.nombre_actividad }}</h3>
+            <p><i class="fa-solid fa-calendar-check"></i> Realizado: {{ actividad.fecha|date:"j F Y"|capfirst }}</p>
+
+            <!-- Para actividades pasadas, solo mostrar enlace si tiene ID -->
+            {% if actividad.id %}
+            <a href="{% url 'psu:detalle_actividad' actividad.id %}" class="btn-primary" style="background-color: #88898c;">
+                Ver Detalles
+            </a>
+            {% else %}
+            <button class="btn-primary" disabled style="background-color: #6b7280;">
+                No disponible
+            </button>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- Navbar inferior -->
+<footer>
+    {% include 'includes/navbar_inferior.html' %}
+</footer>
+
+</body>
+</html>
